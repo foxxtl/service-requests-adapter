@@ -31,7 +31,7 @@ import java.util.Objects;
 @Setter
 @Schema(description = "DTO справочника service")
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ServiceDto extends ServiceSearchDto {
+public class ServiceDto extends ServiceSearchDto<ServiceChangeRequestDto> {
 
     private String caption;
     private String interfaceUrl;
@@ -56,6 +56,11 @@ public class ServiceDto extends ServiceSearchDto {
     private Boolean freezed;
     private Boolean myExportServiceEKU;
     private Boolean serviceActivityEKU;
+
+
+    @NotFetch
+    @Schema(description = "Данные по связанной записи service_change_request")
+    private List<ServiceChangeRequestDto> serviceChangeRequest;
 
     // ссылка
     private DirectionVedId directionVedId;

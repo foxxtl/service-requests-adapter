@@ -19,7 +19,7 @@ import ru.seventech.service.requests.dto.service.ServiceDto;
 import ru.seventech.service.requests.dto.service.ServiceSearchDto;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.service.NoticeRequestService;
-import ru.seventech.service.requests.service.request.ServiceResearchService;
+import ru.seventech.service.requests.service.request.ServiceResearchServiceImp;
 
 import java.util.UUID;
 
@@ -29,7 +29,7 @@ import java.util.UUID;
 //@PreAuthorize("@baseSecurityHelper.getCurrentUserOnline().hasAnyRole({'service_req_employee','service_req_chief'})")
 public class ServiceController {
 
-    private final ServiceResearchService researchService;
+    private final ServiceResearchServiceImp researchService;
     private final NoticeRequestService noticeRequestService;
 
 

@@ -40,15 +40,15 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @Service
-public class ServiceResearchService extends BaseService {
+public class ServiceResearchServiceImp extends BaseService {
 
     private final SearchService searchService;
 
     private final Cache<SearchServiceCacheKey, PageResponse<ServiceSearchDto>> cacheMap;
 
-    public ServiceResearchService(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService,
-                                  @Value("${cache.search.time-to-live}") Duration timeToLive,
-                                  @Value("${cache.search.capacity}") int capacity) {
+    public ServiceResearchServiceImp(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService,
+                                     @Value("${cache.search.time-to-live}") Duration timeToLive,
+                                     @Value("${cache.search.capacity}") int capacity) {
         super(securityHelper, rest);
         this.searchService = searchService;
         this.cacheMap = Caffeine.newBuilder().expireAfterWrite(timeToLive).maximumSize(capacity).build();
@@ -59,10 +59,10 @@ public class ServiceResearchService extends BaseService {
         if (requiredUserOrgFilter() && !Objects.equals(response.getOrgUuid(), getUserOrgId())) {
             throw new AccessDeniedException("Запрашиваемая запись не принадлежит организации");
         }
-        Map<UUID, ServiceChangeRequestSearchDto> serviceChangeRequestMap = searchServiceChangeRequest(Map.of(), Set.of(response.getUuid()));
-
         mapReqAddValues(List.of(response), Collections.emptyList());
-        mapProviderField(List.of(response), serviceChangeRequestMap);
+
+        List<ServiceChangeRequestDto> serviceChangeRequestList = searchServiceChangeRequestItem(response.getUuid());
+        response.setServiceChangeRequest(serviceChangeRequestList);
         return response;
     }
 
@@ -124,6 +124,14 @@ public class ServiceResearchService extends BaseService {
     /**
      * Метод возвращает Map вида {uuid услуги: данные о самом свежем запросе}
      */
+    private List<ServiceChangeRequestDto> searchServiceChangeRequestItem(UUID serviceId) {
+        Map<String, Object> filter = Map.of("serviceId_in", serviceId);
+        // Много записей, которые могут принадлежать одной услуге
+        List<ServiceChangeRequestDto> serviceChangeRequestList = searchService.searchServiceChangeRequest(filter);
+
+        return CollectionUtils.isEmpty(serviceChangeRequestList) ? Collections.emptyList() : serviceChangeRequestList;
+    }
+
     private Map<UUID, ServiceChangeRequestSearchDto> searchServiceChangeRequest(Map<String, Object> changeRequestFilter, Set<UUID> serviceIdList) {
         Map<String, Object> filter = getChangeRequestFilter(changeRequestFilter, serviceIdList);
         // Много записей, которые могут принадлежать одной услуге
