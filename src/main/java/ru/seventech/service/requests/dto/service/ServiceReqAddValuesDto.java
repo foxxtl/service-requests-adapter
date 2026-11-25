@@ -1,6 +1,7 @@
 package ru.seventech.service.requests.dto.service;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -21,7 +22,9 @@ public class ServiceReqAddValuesDto {
 
     private UUID uuid;
 
+    //TODO: не опасно ли это для создания записи
     @NotNull
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "serviceId")
     private CatalogItemDTO serviceId;
 
     private LocalDate noticeSendDate;

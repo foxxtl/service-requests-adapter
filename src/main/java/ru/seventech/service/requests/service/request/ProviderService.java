@@ -3,12 +3,11 @@ package ru.seventech.service.requests.service.request;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.RestTemplate;
 
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
 import ru.seventech.service.requests.dto.mdm.ItemParamsRequestDTO;
-import ru.seventech.service.requests.dto.service.ProviderDto;
+import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
 import ru.seventech.service.requests.service.BaseService;
 import ru.seventech.service.requests.service.mdm.SearchService;
 
@@ -27,29 +26,25 @@ public class ProviderService extends BaseService {
         this.searchService = searchService;
     }
 
-    public List<ProviderDto> search(ItemParamsRequestDTO requestDto) {
-        checkFilter(requestDto);
+    public List<ServiceChangeRequestDto> search(ItemParamsRequestDTO requestDto) {
+
 
         if (requiredUserOrgFilter()) {
-            requestDto.getFilter().put("orgId", getUserOrgId());
+            requestDto.getFilter().put("orgProviderId", getUserOrgId());
         }
-        return searchService.searchProviders(requestDto.getFilter());
+        return searchService.searchServiceChangeRequest(requestDto.getFilter());
     }
 
-    public ProviderDto getItem(UUID uuid) {
-        ProviderDto response = searchService.getProviderItem(uuid);
+    public ServiceChangeRequestDto getItem(UUID uuid) {
+        ServiceChangeRequestDto response = searchService.getProviderItem(uuid);
         if (requiredUserOrgFilter() && !Objects.equals(response.getOrgProviderId().getUuid(), getUserOrgId())) {
             throw new AccessDeniedException("Запрашиваемая запись не принадлежит организации");
         }
         return response;
     }
 
-    // TODO: а есть ли ограничения на фильтры? Можно ли передавать пустой фильтр ?
-    private void checkFilter(ItemParamsRequestDTO requestDto) {
-        if (CollectionUtils.isEmpty(requestDto.getFilter())) {
-            throw new IllegalArgumentException("filter is empty");
-        }
-    }
+
+
 
 
 

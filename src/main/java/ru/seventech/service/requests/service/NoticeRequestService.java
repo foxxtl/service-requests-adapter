@@ -50,10 +50,10 @@ public class NoticeRequestService extends BaseService {
     public void notice(NoticeRequestDto noticeRequestDto) {
         List<String> sendErrorsArray = new ArrayList<>();
 
-        if (CollectionUtils.isEmpty(noticeRequestDto.getUuidList())) {
+        if (CollectionUtils.isEmpty(noticeRequestDto.getServiceUuids())) {
             sendErrorsArray.add(EMPTY_REQUEST_DTO);
         } else {
-            List<ServiceDto> serviceList = searchService.searchServices(Map.of("uuid_in", noticeRequestDto.getUuidList()));
+            List<ServiceDto> serviceList = searchService.searchServices(Map.of("uuid_in", noticeRequestDto.getServiceUuids()));
 
             if (CollectionUtils.isEmpty(serviceList)) {
                 sendErrorsArray.add(EMPTY_SERVICE_LIST);

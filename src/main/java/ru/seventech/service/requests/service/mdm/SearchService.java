@@ -8,7 +8,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import ru.seventech.basetemplate.error.NotFoundException;
 import ru.seventech.service.requests.dto.NoticeTemplate;
-import ru.seventech.service.requests.dto.service.ProviderDto;
+import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
+import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
 import ru.seventech.service.requests.dto.service.ServiceDto;
 import ru.seventech.service.requests.dto.service.ServiceReqAddValuesDto;
 import ru.seventech.service.requests.dto.service.ServiceSearchDto;
@@ -28,15 +29,21 @@ public class SearchService {
 
     private final MdmApiService mdmApiService;
 
-    public List<ProviderDto> searchProviders(Map<String, Object> filter) {
+    public List<ServiceChangeRequestDto> searchServiceChangeRequest(Map<String, Object> filter) {
         return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(),
-                filter, ProviderDto.class, 1, 0, new ParameterizedTypeReference<>() {
+                filter, ServiceChangeRequestDto.class, 1, 1, new ParameterizedTypeReference<>() {
                 });
     }
 
-    public ProviderDto getProviderItem(UUID uuid) {
+    public List<ServiceChangeRequestSearchDto> searchServiceChangeRequestSearch(Map<String, Object> filter) {
+        return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(),
+                filter, ServiceChangeRequestSearchDto.class, 1, 1, new ParameterizedTypeReference<>() {
+                });
+    }
+
+    public ServiceChangeRequestDto getProviderItem(UUID uuid) {
         return mdmApiService.getCatalogItem(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(),
-                uuid, ProviderDto.class, 1, 0,
+                uuid, ServiceChangeRequestDto.class, 1, 1,
                 new ParameterizedTypeReference<>() {
                 });
     }

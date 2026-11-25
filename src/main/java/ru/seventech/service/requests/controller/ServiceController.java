@@ -19,7 +19,6 @@ import ru.seventech.service.requests.dto.service.ServiceDto;
 import ru.seventech.service.requests.dto.service.ServiceSearchDto;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.service.NoticeRequestService;
-import ru.seventech.service.requests.service.ReportService;
 import ru.seventech.service.requests.service.request.ServiceResearchService;
 
 import java.util.UUID;
@@ -32,7 +31,7 @@ public class ServiceController {
 
     private final ServiceResearchService researchService;
     private final NoticeRequestService noticeRequestService;
-    private final ReportService reportService;
+
 
     @PostMapping("/notice")
     @Operation(summary = "Рассылка уведомлений об актуализации сведений в услугах")
@@ -48,13 +47,7 @@ public class ServiceController {
         return researchService.search(requestDTO, pageable);
     }
 
-    @PostMapping("/report")
-    @Operation(summary = "Получение перечня услуг, доступных пользователю")
-//    @PreAuthorize("@baseSecurityHelper.getCurrentUserOnline().hasAnyRole({'service_req_provider'})")
-    public ResponseEntity<byte[]> report(@RequestBody ItemSearchRequestDto requestDTO, @ParameterObject Pageable pageable) {
-        byte[] report = reportService.createXlsReport(requestDTO, pageable);
-        return new ResponseEntity<>(report, reportService.reportHeaders(), HttpStatus.OK);
-    }
+
 
     @GetMapping("/{uuid}")
     @Operation(summary = "Получение данных услуги, доступной пользователю")

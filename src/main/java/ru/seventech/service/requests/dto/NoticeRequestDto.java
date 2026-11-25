@@ -13,7 +13,7 @@ import java.util.UUID;
 public class NoticeRequestDto {
 
     @Schema(description = "Массив uuid услуг")
-    private List<UUID> uuidList;
+    private List<UUID> serviceUuids;
 
     @NotBlank
     @Schema(description = "Текст уведомления")

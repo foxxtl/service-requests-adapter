@@ -1,0 +1,23 @@
+package ru.seventech.service.requests.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+import java.util.Arrays;
+
+@Getter
+@AllArgsConstructor
+public enum ReportCatalogType {
+
+    SERVICE("service"),
+    SERVICE_CHANGE_REQUEST("service_change_request");
+
+    private final String origin;
+
+    public static ReportCatalogType fromOrigin(String value) {
+        return Arrays.stream(values())
+                .filter(type -> type.origin.equalsIgnoreCase(value))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Неизвестный тип запроса: " + value));
+    }
+}

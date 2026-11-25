@@ -6,11 +6,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import ru.seventech.service.requests.dto.OrgDto;
+import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
 import ru.seventech.service.requests.dto.service.fields.PortalEku;
 import ru.seventech.service.requests.dto.annotation.NotFetch;
 import ru.seventech.service.requests.dto.annotation.Uuidable;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -22,9 +24,9 @@ public class ServiceSearchDto implements Uuidable {
 
     private UUID uuid;
 
-    private String productNumber;
-
     private String productName;
+
+    private String productNumber;
 
     private PortalEku publicPortalEKU;
 
@@ -32,11 +34,13 @@ public class ServiceSearchDto implements Uuidable {
 
     @NotFetch
     @Schema(description = "Данные по связанной записи service_change_request")
-    private ProviderDto providerInfo;
+    private List<ServiceChangeRequestSearchDto> serviceChangeRequest;
 
     @NotFetch
     @Schema(description = "Данные по связанной записи service_req_add_values")
     private ServiceReqAddValuesDto serviceReqAddValues;
+
+
 
     @NotFetch
     @JsonIgnore

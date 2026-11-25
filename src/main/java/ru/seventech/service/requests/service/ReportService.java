@@ -1,117 +1,103 @@
 package ru.seventech.service.requests.service;
 
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.CacheControl;
-import org.springframework.http.ContentDisposition;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import ru.seventech.basetemplate.error.CustomMessageException;
 import ru.seventech.service.requests.dto.ItemSearchRequestDto;
-import ru.seventech.service.requests.dto.service.ProviderDto;
+import ru.seventech.service.requests.dto.ReportCatalogType;
+import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
 import ru.seventech.service.requests.dto.service.ServiceReqAddValuesDto;
 import ru.seventech.service.requests.dto.service.ServiceSearchDto;
 import ru.seventech.service.requests.service.request.ServiceResearchService;
 
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
 
-import static java.util.Objects.isNull;
-
 @Service
 @RequiredArgsConstructor
-public class ReportService {
+public class ReportService extends ReportUtilService {
 
     private final ServiceResearchService serviceResearchService;
 
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
-
-    private static final List<String> HEADERS = List.of(
-            "Наименование услуги",
-            "Код услуги",
-            "Статус публикации в ЕКУ",
-            "Провайдер услуги",
-            "Дата формирования запроса",
-            "Дата актуализации услуги",
-            "Есть запрос в работе"
-    );
-
-    public byte[] createXlsReport(ItemSearchRequestDto requestDTO, Pageable pageable) {
+    public byte[] createXlsReport(ItemSearchRequestDto requestDTO, ReportCatalogType type, Pageable pageable) {
         List<ServiceSearchDto> serviceList = serviceResearchService.search(requestDTO, pageable).getContent();
+        List<String> headers = getHeaders(type);
 
         try (XSSFWorkbook workbook = new XSSFWorkbook();
              ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
 
             Sheet sheet = workbook.createSheet("Услуги");
             Row headerRow = sheet.createRow(0);
-
-            for (int i = 0; i < HEADERS.size(); i++) {
-                headerRow.createCell(i).setCellValue(HEADERS.get(i));
+            for (int i = 0; i < headers.size(); i++) {
+                headerRow.createCell(i).setCellValue(headers.get(i));
             }
-            int rowIndex = 1;
-
-            for (ServiceSearchDto service : serviceList) {
-                Row row = sheet.createRow(rowIndex++);
-                row.createCell(0).setCellValue(getStringValue(service.getProductName()));
-                row.createCell(1).setCellValue(getStringValue(service.getProductNumber()));
-                row.createCell(2).setCellValue(getStringValue(service.getPublicPortalEKU().getValue()));
-                row.createCell(3).setCellValue(getStringValue(service.getOrgCaption()));
-
-                ProviderDto providerInfo = Objects.nonNull(service.getProviderInfo()) ? service.getProviderInfo() : new ProviderDto();
-                ServiceReqAddValuesDto reqAddValuesDto = Objects.nonNull(service.getServiceReqAddValues()) ? service.getServiceReqAddValues() : new ServiceReqAddValuesDto();
-
-                row.createCell(4).setCellValue(dateToString(providerInfo.getCreateDate()));
-                row.createCell(5).setCellValue(dateToString(reqAddValuesDto.getServiceActualizeDate()));
-                row.createCell(6).setCellValue(getStringValue(providerInfo.getRequestNumber()));
-            }
-
-            for (int i = 0; i < HEADERS.size(); i++) {
+            fillSheet(sheet, type, serviceList);
+            for (int i = 0; i < headers.size(); i++) {
                 sheet.autoSizeColumn(i);
             }
             workbook.write(outputStream);
             return outputStream.toByteArray();
-        } catch (IOException e) {
-            throw new IllegalStateException("Ошибка формирования XLSX-отчета", e);
+        } catch (Exception e) {
+            throw new CustomMessageException("Ошибка формирования XLSX-отчета", e);
         }
     }
 
-    private String getStringValue(Object value) {
-        return isNull(value) ? StringUtils.EMPTY : value.toString();
+    private void fillSheet(Sheet sheet, ReportCatalogType type, List<ServiceSearchDto> serviceList) {
+        switch (type) {
+            case SERVICE -> fillServiceSheet(sheet, serviceList);
+            case SERVICE_CHANGE_REQUEST -> fillServiceChangeReqSheet(sheet, serviceList);
+            default -> throw new IllegalArgumentException("Неизвестный тип отчета: " + type);
+        }
     }
 
-    private String dateToString(LocalDate date) {
-        return isNull(date) ? StringUtils.EMPTY : date.format(DATE_FORMATTER);
+    private void fillServiceSheet(Sheet sheet, List<ServiceSearchDto> serviceList) {
+        int rowIndex = 1;
+
+        for (ServiceSearchDto service : serviceList) {
+            int cellIndex = 0;
+            Row row = sheet.createRow(rowIndex++);
+
+            row.createCell(cellIndex++).setCellValue(getStringValue(service.getProductName()));
+            row.createCell(cellIndex++).setCellValue(getStringValue(service.getProductNumber()));
+            row.createCell(cellIndex++).setCellValue(getStringValue(service.getPublicPortalEKU().getValue()));
+            row.createCell(cellIndex++).setCellValue(getStringValue(service.getOrgCaption()));
+
+//            ServiceChangeRequestDto serviceChangeRequest = !Objects.isNull(service.getServiceChangeRequest()) ? service.getServiceChangeRequest().get(0) : new ServiceChangeRequestDto();
+            ServiceChangeRequestDto serviceChangeRequest = new ServiceChangeRequestDto();
+            ServiceReqAddValuesDto reqAddValuesDto = Objects.nonNull(service.getServiceReqAddValues()) ? service.getServiceReqAddValues() : new ServiceReqAddValuesDto();
+
+            row.createCell(cellIndex++).setCellValue(dateToString(serviceChangeRequest.getCreateDate()));
+            row.createCell(cellIndex++).setCellValue(dateToString(reqAddValuesDto.getServiceActualizeDate()));
+            row.createCell(cellIndex).setCellValue(getStringValue(serviceChangeRequest.getRequestNumber()));
+        }
     }
 
-    private String dateToString(OffsetDateTime date) {
-        return isNull(date) ? StringUtils.EMPTY : date.format(DATE_TIME_FORMATTER);
+    private void fillServiceChangeReqSheet(Sheet sheet, List<ServiceSearchDto> serviceList) {
+        int rowIndex = 1;
+
+        serviceList.removeIf(service -> Objects.isNull(service.getServiceChangeRequest()));
+
+        for (ServiceSearchDto service : serviceList) {
+            int cellIndex = 0;
+            Row row = sheet.createRow(rowIndex++);
+//            ServiceChangeRequestDto serviceChangeRequest = service.getServiceChangeRequest();
+            ServiceChangeRequestDto serviceChangeRequest = new ServiceChangeRequestDto();
+            row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getRequestNumber()));
+            row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getServiceId().getProductNumber()));
+            row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getOrgProviderId().getCaption()));
+            row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getRecEmployeeId().getFullName()));
+            row.createCell(cellIndex++).setCellValue(dateToString(serviceChangeRequest.getCreateDate()));
+            row.createCell(cellIndex++).setCellValue(dateToString(serviceChangeRequest.getFinishDate()));
+            row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getCurrentStatusId().getCaption()));
+            row.createCell(cellIndex++).setCellValue(dateToString(serviceChangeRequest.getCurrentStatusDate()));
+            row.createCell(cellIndex).setCellValue(dateToString(serviceChangeRequest.getSendToRecDate()));
+        }
     }
 
-    public HttpHeaders reportHeaders() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setCacheControl(CacheControl.noCache());
-        headers.setContentDisposition(
-                ContentDisposition.attachment()
-                        .filename("Список услуг.xlsx", StandardCharsets.UTF_8)
-                        .build()
-        );
-        headers.setContentType(
-                MediaType.parseMediaType(
-                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                )
-        );
-        return headers;
-    }
 
 }
