@@ -144,7 +144,7 @@ public class ServiceResearchService extends BaseService {
     private Map<UUID, ServiceChangeRequestSearchDto> searchServiceChangeRequest(Map<String, Object> changeRequestFilter, Set<UUID> serviceIdList) {
         Map<String, Object> filter = getChangeRequestFilter(changeRequestFilter, serviceIdList);
         // Много записей, которые могут принадлежать одной услуге
-        List<ServiceChangeRequestSearchDto> serviceChangeRequestList = searchService.searchServiceChangeRequestSearch(filter);
+        List<ServiceChangeRequestSearchDto> serviceChangeRequestList = searchService.searchServiceChangeRequestSearch(filter).getContent();
 
         Comparator<ServiceChangeRequestSearchDto> dateComparator = Comparator.comparing(
                 ServiceChangeRequestSearchDto::getCurrentStatusDate,
@@ -152,12 +152,14 @@ public class ServiceResearchService extends BaseService {
         );
 
         // Комбинируем по UUID услуги и последнему запросу
-        return serviceChangeRequestList.stream()
+        Map<UUID, ServiceChangeRequestSearchDto> collect = serviceChangeRequestList.stream()
                 .collect(Collectors.toMap(
                         ServiceChangeRequestSearchDto::getServiceUuid,
                         Function.identity(),
                         BinaryOperator.maxBy(dateComparator)
                 ));
+        serviceChangeRequestList.forEach(serviceChangeRequest -> serviceChangeRequest.setServiceId(null));
+        return collect;
     }
 
     private void saveToCache(ItemSearchRequestDto requestDto, PageResponse<ServiceSearchDto<ServiceChangeRequestSearchDto>> response, Pageable pageable) {

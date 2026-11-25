@@ -35,7 +35,7 @@ public class ServiceChangeRequestSearchDto implements Uuidable {
     private LocalDate currentStatusDate;
 
     @NotNull
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "serviceId")
+//    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "serviceId")
     private ServiceSearchDto<?> serviceId;
 
     @NotFetch

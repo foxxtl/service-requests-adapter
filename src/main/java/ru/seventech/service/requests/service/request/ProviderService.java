@@ -3,15 +3,20 @@ package ru.seventech.service.requests.service.request;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.RestTemplate;
 
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
+import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
 import ru.seventech.service.requests.dto.mdm.ItemParamsRequestDTO;
+import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
 import ru.seventech.service.requests.service.BaseService;
 import ru.seventech.service.requests.service.mdm.SearchService;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -26,13 +31,19 @@ public class ProviderService extends BaseService {
         this.searchService = searchService;
     }
 
-    public List<ServiceChangeRequestDto> search(ItemParamsRequestDTO requestDto) {
+    public PageResponse<ServiceChangeRequestSearchDto> search(Map<String, Object> serviceChangeReqFilter) {
 
+        PageResponse<ServiceChangeRequestSearchDto> res = searchService.searchServiceChangeRequestSearch(getFilter(serviceChangeReqFilter));
 
+        return res;
+    }
+
+    private HashMap<String, Object> getFilter(Map<String, Object> serviceChangeReqFilter) {
+        HashMap<String, Object> filter = CollectionUtils.isEmpty(serviceChangeReqFilter) ? new HashMap<>() : new HashMap<>(serviceChangeReqFilter);
         if (requiredUserOrgFilter()) {
-            requestDto.getFilter().put("orgProviderId", getUserOrgId());
+            filter.put("serviceId.orgId", getUserOrgId());
         }
-        return searchService.searchServiceChangeRequest(requestDto.getFilter());
+        return filter;
     }
 
     public ServiceChangeRequestDto getItem(UUID uuid) {

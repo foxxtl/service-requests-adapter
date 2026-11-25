@@ -35,9 +35,9 @@ public class SearchService {
                 });
     }
 
-    public List<ServiceChangeRequestSearchDto> searchServiceChangeRequestSearch(Map<String, Object> filter) {
-        return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(),
-                filter, ServiceChangeRequestSearchDto.class, 1, 1, new ParameterizedTypeReference<>() {
+    public PageResponse<ServiceChangeRequestSearchDto> searchServiceChangeRequestSearch(Map<String, Object> filter) {
+        return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(),
+                filter, null, ServiceChangeRequestSearchDto.class, 1, 1, new ParameterizedTypeReference<>() {
                 });
     }
 
