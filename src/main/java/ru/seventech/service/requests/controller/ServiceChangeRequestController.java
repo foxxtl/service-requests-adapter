@@ -14,6 +14,7 @@ import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
 import ru.seventech.service.requests.dto.mdm.ItemParamsRequestDTO;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
+import ru.seventech.service.requests.dto.service.ServiceDto;
 import ru.seventech.service.requests.service.request.ProviderService;
 
 import java.util.List;
@@ -35,7 +36,7 @@ public class ServiceChangeRequestController {
 
     @GetMapping("/{uuid}")
     @Operation(summary = "Получение данных запроса Провайдера, доступных пользователю")
-    public ServiceChangeRequestDto getItem(@PathVariable UUID uuid) {
+    public ServiceDto getItem(@PathVariable UUID uuid) {
         return providerService.getItem(uuid);
     }
 
