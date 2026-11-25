@@ -40,40 +40,52 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @Service
-public class ServiceResearchServiceImp extends BaseService {
+public class ServiceResearchService extends BaseService {
 
     private final SearchService searchService;
 
-    private final Cache<SearchServiceCacheKey, PageResponse<ServiceSearchDto>> cacheMap;
+    private final Cache<SearchServiceCacheKey, PageResponse<ServiceSearchDto<ServiceChangeRequestSearchDto>>> serviceSearchCache;
+    private final Cache<UUID, ServiceDto> serviceItemCache;
 
-    public ServiceResearchServiceImp(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService,
-                                     @Value("${cache.search.time-to-live}") Duration timeToLive,
-                                     @Value("${cache.search.capacity}") int capacity) {
+    public ServiceResearchService(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService,
+                                  @Value("${cache.search.time-to-live}") Duration timeToLive,
+                                  @Value("${cache.search.capacity}") int capacity) {
         super(securityHelper, rest);
         this.searchService = searchService;
-        this.cacheMap = Caffeine.newBuilder().expireAfterWrite(timeToLive).maximumSize(capacity).build();
+        this.serviceSearchCache = Caffeine.newBuilder().expireAfterWrite(timeToLive).maximumSize(capacity).build();
+        this.serviceItemCache = Caffeine.newBuilder().expireAfterWrite(timeToLive).maximumSize(capacity).build();
     }
 
     public ServiceDto getItem(UUID uuid) {
+        ServiceDto cacheResult = serviceItemCache.getIfPresent(uuid);
+        if (Objects.nonNull(cacheResult)) {
+            return cacheResult;
+        }
+
         ServiceDto response = searchService.getServiceItem(uuid);
         if (requiredUserOrgFilter() && !Objects.equals(response.getOrgUuid(), getUserOrgId())) {
             throw new AccessDeniedException("Запрашиваемая запись не принадлежит организации");
         }
-        mapReqAddValues(List.of(response), Collections.emptyList());
 
-        List<ServiceChangeRequestDto> serviceChangeRequestList = searchServiceChangeRequestItem(response.getUuid());
+        List<ServiceReqAddValuesDto> serviceReqAddValues = searchService.searchServiceReqAddValues(Map.of("serviceId", response.getUuid()));
+        if (!CollectionUtils.isEmpty(serviceReqAddValues)) {
+            response.setServiceReqAddValues(serviceReqAddValues.get(0));
+        }
+
+        List<ServiceChangeRequestDto> serviceChangeRequestList = searchServiceChangeRequestItems(response.getUuid());
         response.setServiceChangeRequest(serviceChangeRequestList);
+        serviceItemCache.put(uuid, response);
         return response;
     }
 
-    public PageResponse<ServiceSearchDto> search(ItemSearchRequestDto requestDto, Pageable pageable) {
-        PageResponse<ServiceSearchDto> cacheResult = cacheMap.getIfPresent(new SearchServiceCacheKey(requestDto, pageable));
+    public PageResponse<ServiceSearchDto<ServiceChangeRequestSearchDto>> search(ItemSearchRequestDto requestDto, Pageable pageable) {
+        PageResponse<ServiceSearchDto<ServiceChangeRequestSearchDto>> cacheResult = serviceSearchCache.getIfPresent(new SearchServiceCacheKey(requestDto, pageable));
         if (Objects.nonNull(cacheResult)) {
             return cacheResult;
         }
 
         Set<UUID> serviceIdList = null;
-        PageResponse<ServiceSearchDto> serviceList = new PageResponse<>();
+        PageResponse<ServiceSearchDto<ServiceChangeRequestSearchDto>> serviceList = new PageResponse<>();
         List<ServiceReqAddValuesDto> reqAddValuesList = new ArrayList<>();
 
         boolean hasServiceFilter = !CollectionUtils.isEmpty(requestDto.getServiceFilter());
@@ -121,10 +133,7 @@ public class ServiceResearchServiceImp extends BaseService {
         return serviceList;
     }
 
-    /**
-     * Метод возвращает Map вида {uuid услуги: данные о самом свежем запросе}
-     */
-    private List<ServiceChangeRequestDto> searchServiceChangeRequestItem(UUID serviceId) {
+    private List<ServiceChangeRequestDto> searchServiceChangeRequestItems(UUID serviceId) {
         Map<String, Object> filter = Map.of("serviceId_in", serviceId);
         // Много записей, которые могут принадлежать одной услуге
         List<ServiceChangeRequestDto> serviceChangeRequestList = searchService.searchServiceChangeRequest(filter);
@@ -151,8 +160,8 @@ public class ServiceResearchServiceImp extends BaseService {
                 ));
     }
 
-    private void saveToCache(ItemSearchRequestDto requestDto, PageResponse<ServiceSearchDto> response, Pageable pageable) {
-        cacheMap.put(new SearchServiceCacheKey(requestDto, pageable), response);
+    private void saveToCache(ItemSearchRequestDto requestDto, PageResponse<ServiceSearchDto<ServiceChangeRequestSearchDto>> response, Pageable pageable) {
+        serviceSearchCache.put(new SearchServiceCacheKey(requestDto, pageable), response);
     }
 
     private Map<String, Object> getChangeRequestFilter(Map<String, Object> serviceChangeReqFilter, Set<UUID> serviceIdList) {
@@ -178,7 +187,7 @@ public class ServiceResearchServiceImp extends BaseService {
         return filter;
     }
 
-    private void mapReqAddValues(List<ServiceSearchDto> serviceList, List<ServiceReqAddValuesDto> reqAddValuesList) {
+    private void mapReqAddValues(List<ServiceSearchDto<ServiceChangeRequestSearchDto>> serviceList, List<ServiceReqAddValuesDto> reqAddValuesList) {
         if (!CollectionUtils.isEmpty(serviceList)) {
             List<UUID> serviceIds = serviceList.stream().map(ServiceSearchDto::getUuid).toList();
             if (CollectionUtils.isEmpty(reqAddValuesList)) {
@@ -189,7 +198,7 @@ public class ServiceResearchServiceImp extends BaseService {
         }
     }
 
-    private void mapProviderField(List<ServiceSearchDto> serviceList, Map<UUID, ServiceChangeRequestSearchDto> serviceChangeRequestMap) {
+    private void mapProviderField(List<ServiceSearchDto<ServiceChangeRequestSearchDto>> serviceList, Map<UUID, ServiceChangeRequestSearchDto> serviceChangeRequestMap) {
         serviceList.forEach(service ->
                 service.setServiceChangeRequest(
                         Optional.ofNullable(serviceChangeRequestMap.get(service.getUuid()))
@@ -199,15 +208,15 @@ public class ServiceResearchServiceImp extends BaseService {
         );
     }
 
-    private void sortResult(List<ServiceSearchDto> serviceList, Pageable pageable) {
+    private void sortResult(List<ServiceSearchDto<ServiceChangeRequestSearchDto>> serviceList, Pageable pageable) {
         if (CollectionUtils.isEmpty(serviceList) || pageable.getSort().isUnsorted()) {
             return;
         }
 
-        Comparator<ServiceSearchDto> comparator = null;
+        Comparator<ServiceSearchDto<ServiceChangeRequestSearchDto>> comparator = null;
 
         for (Sort.Order order : pageable.getSort()) {
-            Comparator<ServiceSearchDto> currentComparator = getComparatorForProperty(order.getProperty());
+            Comparator<ServiceSearchDto<ServiceChangeRequestSearchDto>> currentComparator = getComparatorForProperty(order.getProperty());
 
             if (currentComparator != null) {
                 if (order.isDescending()) {
@@ -227,7 +236,7 @@ public class ServiceResearchServiceImp extends BaseService {
         serviceList.sort(comparator);
     }
 
-    private Comparator<ServiceSearchDto> getComparatorForProperty(String property) {
+    private Comparator<ServiceSearchDto<ServiceChangeRequestSearchDto>> getComparatorForProperty(String property) {
         return switch (property) {
             case "productName" ->
                     Comparator.comparing(ServiceSearchDto::getProductName, Comparator.nullsLast(Comparator.naturalOrder()));

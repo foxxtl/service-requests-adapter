@@ -54,10 +54,10 @@ public class SearchService {
                 });
     }
 
-    public PageResponse<ServiceSearchDto> searchServices(Map<String, Object> filter, Pageable pageable) {
+    public PageResponse<ServiceSearchDto<ServiceChangeRequestSearchDto>> searchServices(Map<String, Object> filter, Pageable pageable) {
         return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE.getOrigin(),
-                filter, pageable, ServiceSearchDto.class, 1, 0,
-                new ParameterizedTypeReference<>() {
+                filter, pageable, (Class<ServiceSearchDto<ServiceChangeRequestSearchDto>>) (Class<?>) ServiceSearchDto.class,
+                1, 0, new ParameterizedTypeReference<>() {
                 });
     }
 

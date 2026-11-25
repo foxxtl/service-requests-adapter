@@ -9,10 +9,11 @@ import org.springframework.stereotype.Service;
 import ru.seventech.basetemplate.error.CustomMessageException;
 import ru.seventech.service.requests.dto.ItemSearchRequestDto;
 import ru.seventech.service.requests.dto.ReportCatalogType;
+import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
 import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
 import ru.seventech.service.requests.dto.service.ServiceReqAddValuesDto;
 import ru.seventech.service.requests.dto.service.ServiceSearchDto;
-import ru.seventech.service.requests.service.request.ServiceResearchServiceImp;
+import ru.seventech.service.requests.service.request.ServiceResearchService;
 
 import java.io.ByteArrayOutputStream;
 import java.util.List;
@@ -22,10 +23,10 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class ReportService extends ReportUtilService {
 
-    private final ServiceResearchServiceImp serviceResearchService;
+    private final ServiceResearchService serviceResearchService;
 
     public byte[] createXlsReport(ItemSearchRequestDto requestDTO, ReportCatalogType type, Pageable pageable) {
-        List<ServiceSearchDto> serviceList = serviceResearchService.search(requestDTO, pageable).getContent();
+        List<ServiceSearchDto<ServiceChangeRequestSearchDto>> serviceList = serviceResearchService.search(requestDTO, pageable).getContent();
         List<String> headers = getHeaders(type);
 
         try (XSSFWorkbook workbook = new XSSFWorkbook();
@@ -47,7 +48,7 @@ public class ReportService extends ReportUtilService {
         }
     }
 
-    private void fillSheet(Sheet sheet, ReportCatalogType type, List<ServiceSearchDto> serviceList) {
+    private void fillSheet(Sheet sheet, ReportCatalogType type, List<ServiceSearchDto<ServiceChangeRequestSearchDto>> serviceList) {
         switch (type) {
             case SERVICE -> fillServiceSheet(sheet, serviceList);
             case SERVICE_CHANGE_REQUEST -> fillServiceChangeReqSheet(sheet, serviceList);
@@ -55,10 +56,10 @@ public class ReportService extends ReportUtilService {
         }
     }
 
-    private void fillServiceSheet(Sheet sheet, List<ServiceSearchDto> serviceList) {
+    private void fillServiceSheet(Sheet sheet, List<ServiceSearchDto<ServiceChangeRequestSearchDto>> serviceList) {
         int rowIndex = 1;
 
-        for (ServiceSearchDto service : serviceList) {
+        for (ServiceSearchDto<ServiceChangeRequestSearchDto> service : serviceList) {
             int cellIndex = 0;
             Row row = sheet.createRow(rowIndex++);
 
@@ -77,12 +78,12 @@ public class ReportService extends ReportUtilService {
         }
     }
 
-    private void fillServiceChangeReqSheet(Sheet sheet, List<ServiceSearchDto> serviceList) {
+    private void fillServiceChangeReqSheet(Sheet sheet, List<ServiceSearchDto<ServiceChangeRequestSearchDto>> serviceList) {
         int rowIndex = 1;
 
         serviceList.removeIf(service -> Objects.isNull(service.getServiceChangeRequest()));
 
-        for (ServiceSearchDto service : serviceList) {
+        for (ServiceSearchDto<ServiceChangeRequestSearchDto> service : serviceList) {
             int cellIndex = 0;
             Row row = sheet.createRow(rowIndex++);
 //            ServiceChangeRequestDto serviceChangeRequest = service.getServiceChangeRequest();

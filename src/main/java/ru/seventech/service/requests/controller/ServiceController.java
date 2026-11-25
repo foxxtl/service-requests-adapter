@@ -15,11 +15,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ru.seventech.service.requests.dto.ItemSearchRequestDto;
 import ru.seventech.service.requests.dto.NoticeRequestDto;
+import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
 import ru.seventech.service.requests.dto.service.ServiceDto;
 import ru.seventech.service.requests.dto.service.ServiceSearchDto;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.service.NoticeRequestService;
-import ru.seventech.service.requests.service.request.ServiceResearchServiceImp;
+import ru.seventech.service.requests.service.request.ServiceResearchService;
 
 import java.util.UUID;
 
@@ -29,7 +30,7 @@ import java.util.UUID;
 //@PreAuthorize("@baseSecurityHelper.getCurrentUserOnline().hasAnyRole({'service_req_employee','service_req_chief'})")
 public class ServiceController {
 
-    private final ServiceResearchServiceImp researchService;
+    private final ServiceResearchService researchService;
     private final NoticeRequestService noticeRequestService;
 
 
@@ -43,7 +44,7 @@ public class ServiceController {
     @PostMapping("/search")
     @Operation(summary = "Получение перечня услуг, доступных пользователю")
 //    @PreAuthorize("@baseSecurityHelper.getCurrentUserOnline().hasAnyRole({'service_req_provider'})")
-    public PageResponse<ServiceSearchDto> search(@RequestBody ItemSearchRequestDto requestDTO, @ParameterObject Pageable pageable) {
+    public PageResponse<ServiceSearchDto<ServiceChangeRequestSearchDto>> search(@RequestBody ItemSearchRequestDto requestDTO, @ParameterObject Pageable pageable) {
         return researchService.search(requestDTO, pageable);
     }
 

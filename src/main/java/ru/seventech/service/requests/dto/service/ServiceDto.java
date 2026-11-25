@@ -57,11 +57,6 @@ public class ServiceDto extends ServiceSearchDto<ServiceChangeRequestDto> {
     private Boolean myExportServiceEKU;
     private Boolean serviceActivityEKU;
 
-
-    @NotFetch
-    @Schema(description = "Данные по связанной записи service_change_request")
-    private List<ServiceChangeRequestDto> serviceChangeRequest;
-
     // ссылка
     private DirectionVedId directionVedId;
 
