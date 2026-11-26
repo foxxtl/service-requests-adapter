@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.RestTemplate;
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
-import ru.seventech.service.requests.dto.SearchServiceCacheKey;
+import ru.seventech.service.requests.dto.SearchServiceChangeReqCacheKey;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
@@ -31,8 +31,7 @@ public class ServiceChangeRequestService extends BaseService {
 
     private final SearchService searchService;
 
-    // TODO: 1. реализовать кеш, проверку организации, разложить DTO по полочкам.
-    private final Cache<SearchServiceCacheKey, PageResponse<ServiceChangeRequestSearchDto>> serviceSearchCache;
+    private final Cache<SearchServiceChangeReqCacheKey, PageResponse<ServiceChangeRequestSearchDto>> serviceSearchCache;
     private final Cache<UUID, ServiceDto> serviceItemCache;
 
     public ServiceChangeRequestService(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService,
@@ -45,18 +44,32 @@ public class ServiceChangeRequestService extends BaseService {
     }
 
     public PageResponse<ServiceChangeRequestSearchDto> search(Map<String, Object> serviceChangeReqFilter, Pageable pageable) {
-        return searchService.searchServiceChangeRequestSearch(getFilter(serviceChangeReqFilter), pageable);
+        HashMap<String, Object> filter = getFilter(serviceChangeReqFilter);
+        SearchServiceChangeReqCacheKey cacheKey = new SearchServiceChangeReqCacheKey(filter, pageable);
+        PageResponse<ServiceChangeRequestSearchDto> cacheResult = serviceSearchCache.getIfPresent(cacheKey);
+        if (Objects.nonNull(cacheResult)) {
+            return cacheResult;
+        }
+
+        PageResponse<ServiceChangeRequestSearchDto> result = searchService.searchServiceChangeRequestSearch(filter, pageable);
+        serviceSearchCache.put(cacheKey, result);
+        return result;
     }
 
     public ServiceDto getItem(UUID uuid) {
-        ServiceChangeRequestDto response = searchService.getProviderItem(uuid);
-        if (requiredUserOrgFilter() && !Objects.equals(response.getServiceId().getOrgId().getUuid(), getUserOrgId())) {
+        ServiceDto cacheResult = serviceItemCache.getIfPresent(uuid);
+        if (Objects.nonNull(cacheResult)) {
+            return cacheResult;
+        }
+
+        ServiceChangeRequestDto serviceChangeReqDto = searchService.getProviderItem(uuid);
+        if (requiredUserOrgFilter() && !Objects.equals(serviceChangeReqDto.getServiceId().getOrgId().getUuid(), getUserOrgId())) {
             throw new AccessDeniedException("Запрашиваемая запись не принадлежит организации");
         }
-        ServiceDto serviceItem = searchService.getServiceItem(response.getServiceId().getUuid());
-        serviceItem.setServiceChangeRequest(List.of(response));
-
-        return serviceItem;
+        ServiceDto result = searchService.getServiceItem(serviceChangeReqDto.getServiceId().getUuid());
+        result.setServiceChangeRequest(List.of(serviceChangeReqDto));
+        serviceItemCache.put(uuid, result);
+        return result;
     }
 
 
