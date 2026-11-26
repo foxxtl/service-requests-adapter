@@ -48,7 +48,7 @@ public class ServiceChangeRequestSearchDto implements Uuidable {
 
     @NotNull
 //    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "serviceId")
-    private ServiceSearchDto<?> serviceId;
+    private ServiceSearchDto serviceId;
 
     @NotFetch
     @JsonIgnore

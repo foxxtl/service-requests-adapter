@@ -25,7 +25,7 @@ public class ReportController {
 
     private final ReportService reportService;
 
-    // TODO: 1. Проверить работу метода.
+
     @PostMapping("/create")
     @Operation(summary = "Формирование XLSX отчета")
 //    @PreAuthorize("@baseSecurityHelper.getCurrentUserOnline().hasAnyRole({'service_req_provider'})")

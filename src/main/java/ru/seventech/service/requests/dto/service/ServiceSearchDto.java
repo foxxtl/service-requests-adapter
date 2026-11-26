@@ -20,7 +20,7 @@ import java.util.UUID;
 @Setter
 @Schema(description = "DTO справочника service")
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ServiceSearchDto<T extends ServiceChangeRequestSearchDto> implements Uuidable {
+public class ServiceSearchDto implements Uuidable {
 
     private UUID uuid;
 
@@ -34,7 +34,7 @@ public class ServiceSearchDto<T extends ServiceChangeRequestSearchDto> implement
 
     @NotFetch
     @Schema(description = "Данные по связанной записи service_change_request")
-    private List<T> serviceChangeRequest;
+    private ServiceChangeRequestSearchDto serviceChangeRequest;
 
     @NotFetch
     @Schema(description = "Данные по связанной записи service_req_add_values")
@@ -63,6 +63,18 @@ public class ServiceSearchDto<T extends ServiceChangeRequestSearchDto> implement
     @JsonIgnore
     public LocalDate getServiceActualizeDate() {
         return Objects.nonNull(serviceReqAddValues) ? serviceReqAddValues.getServiceActualizeDate() : null;
+    }
+
+    @NotFetch
+    @JsonIgnore
+    public String getServiceRequestStatus() {
+        return Objects.nonNull(serviceChangeRequest) ? serviceChangeRequest.getCurrentStatusId().getCaption() : null;
+    }
+
+    @NotFetch
+    @JsonIgnore
+    public String getRecEmployeeFullName() {
+        return Objects.nonNull(serviceChangeRequest) ? serviceChangeRequest.getRecEmployeeId().getFullName() : null;
     }
 
 }

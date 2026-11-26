@@ -44,7 +44,7 @@ public class ServiceController {
     @PostMapping("/search")
     @Operation(summary = "Получение перечня услуг, доступных пользователю")
 //    @PreAuthorize("@baseSecurityHelper.getCurrentUserOnline().hasAnyRole({'service_req_provider'})")
-    public PageResponse<ServiceSearchDto<ServiceChangeRequestSearchDto>> search(@RequestBody ItemSearchRequestDto requestDTO,
+    public PageResponse<ServiceSearchDto> search(@RequestBody ItemSearchRequestDto requestDTO,
                                                                                 @ParameterObject Pageable pageable) {
         return researchService.search(requestDTO, pageable);
     }

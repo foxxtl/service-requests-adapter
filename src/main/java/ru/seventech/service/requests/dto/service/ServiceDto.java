@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
 import ru.seventech.service.requests.dto.annotation.NotFetch;
 import ru.seventech.service.requests.dto.service.detail.ClientDocs;
 import ru.seventech.service.requests.dto.service.detail.ContactsOrgEkuDto;
@@ -31,7 +32,7 @@ import java.util.Objects;
 @Setter
 @Schema(description = "DTO справочника service")
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ServiceDto extends ServiceSearchDto<ServiceChangeRequestDto> {
+public class ServiceDto extends ServiceSearchDto {
 
     private String caption;
     private String interfaceUrl;
@@ -52,6 +53,10 @@ public class ServiceDto extends ServiceSearchDto<ServiceChangeRequestDto> {
     private String idExtService;
 
     private Integer duration;
+
+    @NotFetch
+    @Schema(description = "Данные по связанной записи service_change_request")
+    private ServiceChangeRequestDto serviceChangeRequest;
 
     private Boolean freezed;
     private Boolean myExportServiceEKU;

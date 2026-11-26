@@ -11,6 +11,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.RestTemplate;
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
+import ru.seventech.service.requests.dto.ServiceChangesDto;
 import ru.seventech.service.requests.dto.cache.SearchServiceChangeReqCacheKey;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
@@ -19,10 +20,13 @@ import ru.seventech.service.requests.service.BaseService;
 import ru.seventech.service.requests.service.mdm.SearchService;
 
 import java.time.Duration;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 @Slf4j
@@ -67,9 +71,23 @@ public class ServiceChangeRequestService extends BaseService {
             throw new AccessDeniedException("Запрашиваемая запись не принадлежит организации");
         }
         ServiceDto result = searchService.getServiceItem(serviceChangeReqDto.getServiceId().getUuid());
-        result.setServiceChangeRequest(List.of(serviceChangeReqDto));
+        filterChanges(serviceChangeReqDto.getServiceChanges());
+        result.setServiceChangeRequest(serviceChangeReqDto);
         serviceItemCache.put(uuid, result);
         return result;
+    }
+
+    /**
+     * В serviceChanges оставляем только информацию о последнем изменении
+     */
+    private void filterChanges(List<ServiceChangesDto> serviceChanges) {
+        Set<String> seenCodes = new HashSet<>();
+
+        serviceChanges.sort(Comparator.comparing(
+                ServiceChangesDto::getCreationDate,
+                Comparator.nullsLast(Comparator.reverseOrder())
+        ));
+        serviceChanges.removeIf(item -> !seenCodes.add(item.getServiceLabelMappingId().getCode()));
     }
 
 

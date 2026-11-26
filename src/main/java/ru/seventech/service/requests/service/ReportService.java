@@ -59,9 +59,9 @@ public class ReportService extends ReportUtilService {
 
     private void fillServiceSheet(Sheet sheet, ItemSearchRequestDto requestDTO, Pageable pageable) {
         int rowIndex = 1;
-        List<ServiceSearchDto<ServiceChangeRequestSearchDto>> serviceList = serviceResearchService.search(requestDTO, pageable).getContent();
+        List<ServiceSearchDto> serviceList = serviceResearchService.search(requestDTO, pageable).getContent();
 
-        for (ServiceSearchDto<ServiceChangeRequestSearchDto> service : serviceList) {
+        for (ServiceSearchDto service : serviceList) {
             int cellIndex = 0;
             Row row = sheet.createRow(rowIndex++);
 
@@ -70,7 +70,7 @@ public class ReportService extends ReportUtilService {
             row.createCell(cellIndex++).setCellValue(getStringValue(service.getPublicPortalEKU().getValue()));
             row.createCell(cellIndex++).setCellValue(getStringValue(service.getOrgCaption()));
 
-            ServiceChangeRequestSearchDto serviceChangeRequest = !Objects.isNull(service.getServiceChangeRequest()) ? service.getServiceChangeRequest().get(0) : new ServiceChangeRequestDto();
+            ServiceChangeRequestSearchDto serviceChangeRequest = Objects.nonNull(service.getServiceChangeRequest()) ? service.getServiceChangeRequest() : new ServiceChangeRequestDto();
             ServiceReqAddValuesDto reqAddValuesDto = Objects.nonNull(service.getServiceReqAddValues()) ? service.getServiceReqAddValues() : new ServiceReqAddValuesDto();
 
             row.createCell(cellIndex++).setCellValue(dateToString(serviceChangeRequest.getCreateDate()));

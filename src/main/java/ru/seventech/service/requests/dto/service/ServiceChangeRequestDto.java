@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
+import ru.seventech.service.requests.dto.ServiceChangesDto;
 import ru.seventech.service.requests.dto.ServiceRequestStatusDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.annotation.Uuidable;
@@ -21,12 +22,10 @@ import java.util.UUID;
 @Schema(description = "DTO для справочника service_change_request")
 public class ServiceChangeRequestDto extends ServiceChangeRequestSearchDto {
 
-
     @NotNull
     private Integer startVersion;
 
     private Integer nextVersion;
-
 
     private List<ServiceChangesDto> serviceChanges;
 
@@ -45,29 +44,6 @@ public class ServiceChangeRequestDto extends ServiceChangeRequestSearchDto {
 
         @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ")
         private OffsetDateTime statusDate;
-    }
-
-    @Getter
-    @Setter
-    public static class ServiceChangesDto implements Uuidable {
-        private UUID uuid;
-        private String oldValue;
-        private String newValue;
-        private ServiceLabelMappingDto serviceLabelMappingId;
-
-        @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ")
-        private OffsetDateTime creationDate;
-
-        @Getter
-        @Setter
-        public static class ServiceLabelMappingDto implements Uuidable {
-            private UUID uuid;
-            private String code;
-            private String captionLk;
-            private String captionMdm;
-            private String tooltipText;
-            private String attributeType;
-        }
     }
 
 }
