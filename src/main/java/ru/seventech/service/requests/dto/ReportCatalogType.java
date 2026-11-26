@@ -2,6 +2,7 @@ package ru.seventech.service.requests.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import ru.seventech.basetemplate.error.BadRequestException;
 
 import java.util.Arrays;
 
@@ -18,6 +19,6 @@ public enum ReportCatalogType {
         return Arrays.stream(values())
                 .filter(type -> type.origin.equalsIgnoreCase(value))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Неизвестный тип запроса: " + value));
+                .orElseThrow(() -> new BadRequestException("Неизвестный тип запроса: " + value));
     }
 }

@@ -4,6 +4,7 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -26,26 +27,26 @@ import java.util.UUID;
 
 @Slf4j
 @Service
-public class ProviderService extends BaseService {
+public class ServiceChangeRequestService extends BaseService {
 
     private final SearchService searchService;
 
+    // TODO: 1. реализовать кеш, проверку организации, разложить DTO по полочкам.
     private final Cache<SearchServiceCacheKey, PageResponse<ServiceChangeRequestSearchDto>> serviceSearchCache;
     private final Cache<UUID, ServiceDto> serviceItemCache;
 
-    public ProviderService(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService,
-                           @Value("${cache.search.time-to-live}") Duration timeToLive,
-                           @Value("${cache.search.capacity}") int capacity) {
+    public ServiceChangeRequestService(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService,
+                                       @Value("${cache.search.time-to-live}") Duration timeToLive,
+                                       @Value("${cache.search.capacity}") int capacity) {
         super(securityHelper, rest);
         this.searchService = searchService;
         this.serviceSearchCache = Caffeine.newBuilder().expireAfterWrite(timeToLive).maximumSize(capacity).build();
         this.serviceItemCache = Caffeine.newBuilder().expireAfterWrite(timeToLive).maximumSize(capacity).build();
     }
 
-    public PageResponse<ServiceChangeRequestSearchDto> search(Map<String, Object> serviceChangeReqFilter) {
-        return searchService.searchServiceChangeRequestSearch(getFilter(serviceChangeReqFilter));
+    public PageResponse<ServiceChangeRequestSearchDto> search(Map<String, Object> serviceChangeReqFilter, Pageable pageable) {
+        return searchService.searchServiceChangeRequestSearch(getFilter(serviceChangeReqFilter), pageable);
     }
-
 
     public ServiceDto getItem(UUID uuid) {
         ServiceChangeRequestDto response = searchService.getProviderItem(uuid);
@@ -66,6 +67,5 @@ public class ProviderService extends BaseService {
         }
         return filter;
     }
-
 
 }

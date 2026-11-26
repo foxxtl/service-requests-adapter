@@ -1,5 +1,6 @@
 package ru.seventech.service.requests.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -13,6 +14,7 @@ import ru.seventech.service.requests.dto.annotation.Uuidable;
 import ru.seventech.service.requests.dto.service.ServiceSearchDto;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Getter
@@ -22,6 +24,17 @@ import java.util.UUID;
 public class ServiceChangeRequestSearchDto implements Uuidable {
 
     private UUID uuid;
+
+    @NotNull
+    private OrgDto orgProviderId;
+
+    private LocalDate sendToRecDate;
+
+    private LocalDate finishDate;
+
+    @NotNull
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ")
+    private OffsetDateTime createDate;
 
     @NotBlank
     private String requestNumber;

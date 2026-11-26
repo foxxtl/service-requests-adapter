@@ -23,21 +23,16 @@ import java.util.UUID;
 @Schema(description = "DTO для справочника service_change_request")
 public class ServiceChangeRequestDto extends ServiceChangeRequestSearchDto {
 
-    @NotNull
-    private OrgDto orgProviderId;
 
-    @NotNull
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ")
-    private OffsetDateTime createDate;
 
     @NotNull
     private Integer startVersion;
 
     private Integer nextVersion;
 
-    private LocalDate finishDate;
 
-    private LocalDate sendToRecDate;
+
+
 
     private List<ServiceChangesDto> serviceChanges;
 

@@ -13,6 +13,7 @@ import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
 import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
 import ru.seventech.service.requests.dto.service.ServiceReqAddValuesDto;
 import ru.seventech.service.requests.dto.service.ServiceSearchDto;
+import ru.seventech.service.requests.service.request.ServiceChangeRequestService;
 import ru.seventech.service.requests.service.request.ServiceResearchService;
 
 import java.io.ByteArrayOutputStream;
@@ -24,9 +25,9 @@ import java.util.Objects;
 public class ReportService extends ReportUtilService {
 
     private final ServiceResearchService serviceResearchService;
+    private final ServiceChangeRequestService serviceChangeRequestService;
 
     public byte[] createXlsReport(ItemSearchRequestDto requestDTO, ReportCatalogType type, Pageable pageable) {
-        List<ServiceSearchDto<ServiceChangeRequestSearchDto>> serviceList = serviceResearchService.search(requestDTO, pageable).getContent();
         List<String> headers = getHeaders(type);
 
         try (XSSFWorkbook workbook = new XSSFWorkbook();
@@ -37,7 +38,7 @@ public class ReportService extends ReportUtilService {
             for (int i = 0; i < headers.size(); i++) {
                 headerRow.createCell(i).setCellValue(headers.get(i));
             }
-            fillSheet(sheet, type, serviceList);
+            fillSheet(sheet, type, requestDTO, pageable);
             for (int i = 0; i < headers.size(); i++) {
                 sheet.autoSizeColumn(i);
             }
@@ -48,16 +49,17 @@ public class ReportService extends ReportUtilService {
         }
     }
 
-    private void fillSheet(Sheet sheet, ReportCatalogType type, List<ServiceSearchDto<ServiceChangeRequestSearchDto>> serviceList) {
+    private void fillSheet(Sheet sheet, ReportCatalogType type, ItemSearchRequestDto requestDTO, Pageable pageable) {
         switch (type) {
-            case SERVICE -> fillServiceSheet(sheet, serviceList);
-            case SERVICE_CHANGE_REQUEST -> fillServiceChangeReqSheet(sheet, serviceList);
+            case SERVICE -> fillServiceSheet(sheet, requestDTO, pageable);
+            case SERVICE_CHANGE_REQUEST -> fillServiceChangeReqSheet(sheet, requestDTO, pageable);
             default -> throw new IllegalArgumentException("Неизвестный тип отчета: " + type);
         }
     }
 
-    private void fillServiceSheet(Sheet sheet, List<ServiceSearchDto<ServiceChangeRequestSearchDto>> serviceList) {
+    private void fillServiceSheet(Sheet sheet, ItemSearchRequestDto requestDTO, Pageable pageable) {
         int rowIndex = 1;
+        List<ServiceSearchDto<ServiceChangeRequestSearchDto>> serviceList = serviceResearchService.search(requestDTO, pageable).getContent();
 
         for (ServiceSearchDto<ServiceChangeRequestSearchDto> service : serviceList) {
             int cellIndex = 0;
@@ -68,8 +70,7 @@ public class ReportService extends ReportUtilService {
             row.createCell(cellIndex++).setCellValue(getStringValue(service.getPublicPortalEKU().getValue()));
             row.createCell(cellIndex++).setCellValue(getStringValue(service.getOrgCaption()));
 
-//            ServiceChangeRequestDto serviceChangeRequest = !Objects.isNull(service.getServiceChangeRequest()) ? service.getServiceChangeRequest().get(0) : new ServiceChangeRequestDto();
-            ServiceChangeRequestDto serviceChangeRequest = new ServiceChangeRequestDto();
+            ServiceChangeRequestSearchDto serviceChangeRequest = !Objects.isNull(service.getServiceChangeRequest()) ? service.getServiceChangeRequest().get(0) : new ServiceChangeRequestDto();
             ServiceReqAddValuesDto reqAddValuesDto = Objects.nonNull(service.getServiceReqAddValues()) ? service.getServiceReqAddValues() : new ServiceReqAddValuesDto();
 
             row.createCell(cellIndex++).setCellValue(dateToString(serviceChangeRequest.getCreateDate()));
@@ -78,16 +79,13 @@ public class ReportService extends ReportUtilService {
         }
     }
 
-    private void fillServiceChangeReqSheet(Sheet sheet, List<ServiceSearchDto<ServiceChangeRequestSearchDto>> serviceList) {
+    private void fillServiceChangeReqSheet(Sheet sheet, ItemSearchRequestDto requestDTO, Pageable pageable) {
         int rowIndex = 1;
+        List<ServiceChangeRequestSearchDto> changeReqList = serviceChangeRequestService.search(requestDTO.getChangeRequestFilter(), pageable).getContent();
 
-        serviceList.removeIf(service -> Objects.isNull(service.getServiceChangeRequest()));
-
-        for (ServiceSearchDto<ServiceChangeRequestSearchDto> service : serviceList) {
+        for (ServiceChangeRequestSearchDto serviceChangeRequest : changeReqList) {
             int cellIndex = 0;
             Row row = sheet.createRow(rowIndex++);
-//            ServiceChangeRequestDto serviceChangeRequest = service.getServiceChangeRequest();
-            ServiceChangeRequestDto serviceChangeRequest = new ServiceChangeRequestDto();
             row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getRequestNumber()));
             row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getServiceId().getProductNumber()));
             row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getOrgProviderId().getCaption()));
@@ -99,6 +97,5 @@ public class ReportService extends ReportUtilService {
             row.createCell(cellIndex).setCellValue(dateToString(serviceChangeRequest.getSendToRecDate()));
         }
     }
-
 
 }

@@ -144,7 +144,7 @@ public class ServiceResearchService extends BaseService {
     private Map<UUID, ServiceChangeRequestSearchDto> searchServiceChangeRequest(Map<String, Object> changeRequestFilter, Set<UUID> serviceIdList) {
         Map<String, Object> filter = getChangeRequestFilter(changeRequestFilter, serviceIdList);
         // Много записей, которые могут принадлежать одной услуге
-        List<ServiceChangeRequestSearchDto> serviceChangeRequestList = searchService.searchServiceChangeRequestSearch(filter).getContent();
+        List<ServiceChangeRequestSearchDto> serviceChangeRequestList = searchService.searchServiceChangeRequestSearch(filter, null).getContent();
 
         Comparator<ServiceChangeRequestSearchDto> dateComparator = Comparator.comparing(
                 ServiceChangeRequestSearchDto::getCurrentStatusDate,
