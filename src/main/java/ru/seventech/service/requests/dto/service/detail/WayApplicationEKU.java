@@ -1,4 +1,5 @@
 package ru.seventech.service.requests.dto.service.detail;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -9,7 +10,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
-public class WayApplicationEKU implements Uuidable{
+public class WayApplicationEKU implements Uuidable {
 
     private UUID uuid;
     private WayApplication wayApplication;

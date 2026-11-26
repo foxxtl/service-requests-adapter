@@ -16,16 +16,16 @@ public enum AvailabilityRegions {
     private final int id;
     private final String value;
 
-    @JsonValue
-    public String getValue() {
-        return value;
-    }
-
     @JsonCreator
     public static AvailabilityRegions fromId(int id) {
         for (AvailabilityRegions region : values()) {
             if (region.id == id) return region;
         }
         return null;
+    }
+
+    @JsonValue
+    public String getValue() {
+        return value;
     }
 }

@@ -134,8 +134,7 @@ public class MdmEntityToFetchFilterConverterServiceImpl implements MdmEntityToFe
     private Class getGenericInfoForField(Class clazz, String fieldName) {
         Field field = getField(clazz, fieldName);
         if (Objects.nonNull(field)) {
-            if (field.getGenericType() instanceof ParameterizedType) {
-                ParameterizedType pt = (ParameterizedType) field.getGenericType();
+            if (field.getGenericType() instanceof ParameterizedType pt) {
                 return (Class) pt.getActualTypeArguments()[0];
             } else {
                 return field.getClass();

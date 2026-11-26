@@ -15,16 +15,16 @@ public enum WayGetDoc {
     private final int id;
     private final String value;
 
-    @JsonValue
-    public String getValue() {
-        return value;
-    }
-
     @JsonCreator
     public static WayGetDoc fromId(int id) {
         for (WayGetDoc way : values()) {
             if (way.id == id) return way;
         }
         return null;
+    }
+
+    @JsonValue
+    public String getValue() {
+        return value;
     }
 }

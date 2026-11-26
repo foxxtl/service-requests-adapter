@@ -6,13 +6,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
-import ru.seventech.service.requests.dto.OrgDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
 import ru.seventech.service.requests.dto.ServiceRequestStatusDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.annotation.Uuidable;
 
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -24,14 +22,10 @@ import java.util.UUID;
 public class ServiceChangeRequestDto extends ServiceChangeRequestSearchDto {
 
 
-
     @NotNull
     private Integer startVersion;
 
     private Integer nextVersion;
-
-
-
 
 
     private List<ServiceChangesDto> serviceChanges;

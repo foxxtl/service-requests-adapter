@@ -16,16 +16,16 @@ public enum TerrSementEKU {
     private final int id;
     private final String value;
 
-    @JsonValue
-    public String getValue() {
-        return value;
-    }
-
     @JsonCreator
     public static TerrSementEKU fromId(int id) {
         for (TerrSementEKU eku : values()) {
             if (eku.id == id) return eku;
         }
         return null;
+    }
+
+    @JsonValue
+    public String getValue() {
+        return value;
     }
 }

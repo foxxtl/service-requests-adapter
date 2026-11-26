@@ -1,6 +1,7 @@
-package ru.seventech.service.requests.dto;
+package ru.seventech.service.requests.dto.cache;
 
 import org.springframework.data.domain.Pageable;
+import ru.seventech.service.requests.dto.ItemSearchRequestDto;
 
 public record SearchServiceCacheKey(ItemSearchRequestDto requestBody, Pageable pageable) {
 }

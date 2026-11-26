@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ru.seventech.service.requests.dto.ItemSearchRequestDto;
-import ru.seventech.service.requests.dto.ReportCatalogType;
+import ru.seventech.service.requests.dto.enums.ReportCatalogType;
 import ru.seventech.service.requests.service.ReportService;
 
 @RestController

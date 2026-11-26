@@ -16,16 +16,16 @@ public enum MspEKU {
     private final int id;
     private final String value;
 
-    @JsonValue
-    public String getValue() {
-        return value;
-    }
-
     @JsonCreator
     public static MspEKU fromId(int id) {
         for (MspEKU eku : values()) {
             if (eku.id == id) return eku;
         }
         return null;
+    }
+
+    @JsonValue
+    public String getValue() {
+        return value;
     }
 }

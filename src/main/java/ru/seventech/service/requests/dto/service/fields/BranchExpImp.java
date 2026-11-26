@@ -16,16 +16,16 @@ public enum BranchExpImp {
     private final int id;
     private final String value;
 
-    @JsonValue
-    public String getValue() {
-        return value;
-    }
-
     @JsonCreator
     public static BranchExpImp fromId(int id) {
         for (BranchExpImp imp : values()) {
             if (imp.id == id) return imp;
         }
         return null;
+    }
+
+    @JsonValue
+    public String getValue() {
+        return value;
     }
 }

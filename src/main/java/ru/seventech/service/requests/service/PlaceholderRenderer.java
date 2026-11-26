@@ -6,6 +6,7 @@ import org.springframework.util.CollectionUtils;
 
 import java.util.Map;
 import java.util.Objects;
+
 @Component
 public class PlaceholderRenderer {
 

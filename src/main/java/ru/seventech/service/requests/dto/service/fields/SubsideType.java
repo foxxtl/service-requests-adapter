@@ -21,16 +21,16 @@ public enum SubsideType {
     private final int id;
     private final String value;
 
-    @JsonValue
-    public String getValue() {
-        return value;
-    }
-
     @JsonCreator
     public static SubsideType fromId(int id) {
         for (SubsideType type : values()) {
             if (type.id == id) return type;
         }
         return null;
+    }
+
+    @JsonValue
+    public String getValue() {
+        return value;
     }
 }

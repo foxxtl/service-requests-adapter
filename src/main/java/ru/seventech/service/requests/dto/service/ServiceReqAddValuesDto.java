@@ -7,8 +7,8 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
 import ru.seventech.service.requests.dto.annotation.NotFetch;
+import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
 
 import java.time.LocalDate;
 import java.util.Objects;

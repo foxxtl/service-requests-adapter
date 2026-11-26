@@ -16,9 +16,9 @@ import org.springframework.web.bind.annotation.RestController;
 import ru.seventech.service.requests.dto.ItemSearchRequestDto;
 import ru.seventech.service.requests.dto.NoticeRequestDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
+import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceDto;
 import ru.seventech.service.requests.dto.service.ServiceSearchDto;
-import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.service.NoticeRequestService;
 import ru.seventech.service.requests.service.request.ServiceResearchService;
 
@@ -48,7 +48,6 @@ public class ServiceController {
                                                                                 @ParameterObject Pageable pageable) {
         return researchService.search(requestDTO, pageable);
     }
-
 
 
     @GetMapping("/{uuid}")

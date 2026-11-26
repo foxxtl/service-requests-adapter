@@ -1,4 +1,4 @@
-package ru.seventech.service.requests.dto;
+package ru.seventech.service.requests.dto.enums;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

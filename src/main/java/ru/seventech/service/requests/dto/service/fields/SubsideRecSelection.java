@@ -15,16 +15,16 @@ public enum SubsideRecSelection {
     private final int id;
     private final String value;
 
-    @JsonValue
-    public String getValue() {
-        return value;
-    }
-
     @JsonCreator
     public static SubsideRecSelection fromId(int id) {
         for (SubsideRecSelection rec : values()) {
             if (rec.id == id) return rec;
         }
         return null;
+    }
+
+    @JsonValue
+    public String getValue() {
+        return value;
     }
 }

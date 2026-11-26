@@ -1,4 +1,4 @@
-package ru.seventech.service.requests.dto;
+package ru.seventech.service.requests.dto.cache;
 
 import org.springframework.data.domain.Pageable;
 

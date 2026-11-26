@@ -16,17 +16,17 @@ public enum TypeServicePayment {
     private final int id;
     private final String value;
 
-    @JsonValue
-    public String getValue() {
-        return value;
-    }
-
     @JsonCreator
     public static TypeServicePayment fromId(int id) {
         for (TypeServicePayment type : values()) {
             if (type.id == id) return type;
         }
         return null;
+    }
+
+    @JsonValue
+    public String getValue() {
+        return value;
     }
 
 }

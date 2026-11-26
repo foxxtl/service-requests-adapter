@@ -7,9 +7,9 @@ import lombok.Getter;
 import lombok.Setter;
 import ru.seventech.service.requests.dto.OrgDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
-import ru.seventech.service.requests.dto.service.fields.PortalEku;
 import ru.seventech.service.requests.dto.annotation.NotFetch;
 import ru.seventech.service.requests.dto.annotation.Uuidable;
+import ru.seventech.service.requests.dto.service.fields.PortalEku;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -39,7 +39,6 @@ public class ServiceSearchDto<T extends ServiceChangeRequestSearchDto> implement
     @NotFetch
     @Schema(description = "Данные по связанной записи service_req_add_values")
     private ServiceReqAddValuesDto serviceReqAddValues;
-
 
 
     @NotFetch

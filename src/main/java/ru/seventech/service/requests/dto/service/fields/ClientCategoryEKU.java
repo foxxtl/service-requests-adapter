@@ -20,17 +20,17 @@ public enum ClientCategoryEKU {
     private final int id;
     private final String value;
 
-    @JsonValue
-    public String getValue() {
-        return value;
-    }
-
     @JsonCreator
     public static ClientCategoryEKU fromId(int id) {
         for (ClientCategoryEKU eku : values()) {
             if (eku.id == id) return eku;
         }
         return null;
+    }
+
+    @JsonValue
+    public String getValue() {
+        return value;
     }
 
 }

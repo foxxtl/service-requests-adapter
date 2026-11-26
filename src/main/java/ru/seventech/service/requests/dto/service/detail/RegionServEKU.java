@@ -1,4 +1,5 @@
 package ru.seventech.service.requests.dto.service.detail;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -17,7 +18,7 @@ public class RegionServEKU implements Uuidable {
     @Getter
     @Setter
     @NoArgsConstructor
-    public static class Name implements Uuidable{
+    public static class Name implements Uuidable {
         private UUID uuid;
         private String regionName;
     }

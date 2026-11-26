@@ -20,17 +20,17 @@ public enum PortalEku {
     private final String id;
     private final String value;
 
-    @JsonValue
-    public String getValue() {
-        return value;
-    }
-
     @JsonCreator
     public static PortalEku fromId(String id) {
         for (PortalEku eku : values()) {
             if (Objects.equals(eku.id, id)) return eku;
         }
         return null;
+    }
+
+    @JsonValue
+    public String getValue() {
+        return value;
     }
 
 }

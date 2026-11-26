@@ -5,7 +5,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import ru.seventech.service.requests.dto.ReportCatalogType;
+import ru.seventech.service.requests.dto.enums.ReportCatalogType;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;

@@ -1,7 +1,6 @@
 package ru.seventech.service.requests.service;
 
 import lombok.Getter;
-
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -77,7 +76,7 @@ public abstract class BaseService {
     }
 
     public <T> PageResponse<T> getPageItemsListAction(Object requestBody, URI url, HttpMethod method, HttpHeaders headers,
-                                          ParameterizedTypeReference<PageResponse<T>> typeReference) {
+                                                      ParameterizedTypeReference<PageResponse<T>> typeReference) {
         ResponseEntity<PageResponse<T>> response = getRest().
                 exchange(
                         request(requestBody, headers, method, url),

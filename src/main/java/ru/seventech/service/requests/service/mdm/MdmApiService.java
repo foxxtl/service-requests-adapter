@@ -72,7 +72,7 @@ public class MdmApiService extends BaseService {
     }
 
 
-    public <T> T getCatalogItem(String catalogIdentifier, UUID uuid,Class<T> clazz, int deepRefs, int deepDetails, ParameterizedTypeReference<T> typeReference) {
+    public <T> T getCatalogItem(String catalogIdentifier, UUID uuid, Class<T> clazz, int deepRefs, int deepDetails, ParameterizedTypeReference<T> typeReference) {
 
         URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + itemPath,
                 ImmutableMap.of("catalogIdentifier", catalogIdentifier, "uuid", uuid));
