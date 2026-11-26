@@ -44,7 +44,7 @@ public class ServiceChangeRequestService extends BaseService {
     }
 
     public PageResponse<ServiceChangeRequestSearchDto> search(Map<String, Object> serviceChangeReqFilter, Pageable pageable) {
-        HashMap<String, Object> filter = getFilter(serviceChangeReqFilter);
+        HashMap<String, Object> filter = buildFilter(serviceChangeReqFilter);
         SearchServiceChangeReqCacheKey cacheKey = new SearchServiceChangeReqCacheKey(filter, pageable);
         PageResponse<ServiceChangeRequestSearchDto> cacheResult = serviceSearchCache.getIfPresent(cacheKey);
         if (Objects.nonNull(cacheResult)) {
@@ -73,7 +73,7 @@ public class ServiceChangeRequestService extends BaseService {
     }
 
 
-    private HashMap<String, Object> getFilter(Map<String, Object> serviceChangeReqFilter) {
+    private HashMap<String, Object> buildFilter(Map<String, Object> serviceChangeReqFilter) {
         HashMap<String, Object> filter = CollectionUtils.isEmpty(serviceChangeReqFilter) ? new HashMap<>() : new HashMap<>(serviceChangeReqFilter);
         if (requiredUserOrgFilter()) {
             filter.put("serviceId.orgId", getUserOrgId());
