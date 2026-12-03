@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import ru.seventech.service.requests.dto.ItemSearchRequestDto;
+import ru.seventech.service.requests.dto.ServiceChangeRequestDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceDto;
@@ -27,9 +27,10 @@ public class ServiceChangeRequestController {
 
     private final ServiceChangeRequestService serviceChangeRequestService;
 
+    //TODO: лишние атрибуты ответа orgProviderId, sendToRecDate
     @PostMapping("/search")
     @Operation(summary = "Получение перечня запросов Провайдера, доступных пользователю")
-    public PageResponse<ServiceChangeRequestSearchDto> search(@RequestBody ItemSearchRequestDto requestDTO,
+    public PageResponse<ServiceChangeRequestSearchDto> search(@RequestBody ServiceChangeRequestDto requestDTO,
                                                               @ParameterObject Pageable pageable) {
         return serviceChangeRequestService.search(requestDTO.getChangeRequestFilter(), pageable);
     }

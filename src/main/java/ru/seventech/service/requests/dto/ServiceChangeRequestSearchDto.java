@@ -14,6 +14,7 @@ import ru.seventech.service.requests.dto.service.ServiceSearchDto;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
 @Getter
@@ -38,7 +39,6 @@ public class ServiceChangeRequestSearchDto implements Uuidable {
     @NotBlank
     private String requestNumber;
 
-    @NotNull
     private UserProfileDto recEmployeeId;
 
     @NotNull
@@ -54,6 +54,12 @@ public class ServiceChangeRequestSearchDto implements Uuidable {
     @JsonIgnore
     public UUID getServiceUuid() {
         return serviceId.getUuid();
+    }
+
+    @NotFetch
+    @JsonIgnore
+    public String getRecEmployeeFullName() {
+        return Objects.nonNull(recEmployeeId) ? recEmployeeId.getFullName() : "";
     }
 
 }

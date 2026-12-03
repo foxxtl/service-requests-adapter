@@ -89,7 +89,7 @@ public class ReportService extends ReportUtilService {
             row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getRequestNumber()));
             row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getServiceId().getProductNumber()));
             row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getOrgProviderId().getCaption()));
-            row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getRecEmployeeId().getFullName()));
+            row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getRecEmployeeFullName()));
             row.createCell(cellIndex++).setCellValue(dateToString(serviceChangeRequest.getCreateDate()));
             row.createCell(cellIndex++).setCellValue(dateToString(serviceChangeRequest.getFinishDate()));
             row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getCurrentStatusId().getCaption()));

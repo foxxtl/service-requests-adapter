@@ -26,6 +26,9 @@ public class UserProfileDto implements Uuidable {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "patronymic")
     private String patronymic;
 
+    /**
+     * Кастомное поле для DTO ответа
+     */
     private String fullName;
 
     @NotFetch

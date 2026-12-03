@@ -5,6 +5,7 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -56,6 +57,7 @@ public class ServiceChangeRequestService extends BaseService {
         }
 
         PageResponse<ServiceChangeRequestSearchDto> result = searchService.searchServiceChangeRequestSearch(filter, pageable);
+        sortResult(result.getContent(), pageable);
         serviceSearchCache.put(cacheKey, result);
         return result;
     }
@@ -97,6 +99,56 @@ public class ServiceChangeRequestService extends BaseService {
             filter.put("serviceId.orgId", getUserOrgId());
         }
         return filter;
+    }
+
+    private void sortResult(List<ServiceChangeRequestSearchDto> serviceList, Pageable pageable) {
+        if (CollectionUtils.isEmpty(serviceList) || pageable.getSort().isUnsorted()) {
+            return;
+        }
+
+        Comparator<ServiceChangeRequestSearchDto> comparator = null;
+
+        for (Sort.Order order : pageable.getSort()) {
+            Comparator<ServiceChangeRequestSearchDto> currentComparator = getComparatorForProperty(order.getProperty());
+
+            if (currentComparator != null) {
+                if (order.isDescending()) {
+                    currentComparator = currentComparator.reversed();
+                }
+
+                if (comparator == null) {
+                    comparator = currentComparator;
+                } else {
+                    comparator = comparator.thenComparing(currentComparator);
+                }
+            }
+        }
+        if (comparator == null) {
+            return;
+        }
+        serviceList.sort(comparator);
+    }
+
+    private Comparator<ServiceChangeRequestSearchDto> getComparatorForProperty(String property) {
+        return switch (property) {
+            case "requestNumber" ->
+                    Comparator.comparing(ServiceChangeRequestSearchDto::getRequestNumber, Comparator.nullsLast(Comparator.naturalOrder()));
+            case "productName" ->
+                    Comparator.comparing((ServiceChangeRequestSearchDto it) -> it.getServiceId().getProductName(), Comparator.nullsLast(Comparator.naturalOrder()));
+            case "productNumber" ->
+                    Comparator.comparing((ServiceChangeRequestSearchDto it) -> it.getServiceId().getProductNumber(), Comparator.nullsLast(Comparator.naturalOrder()));
+            case "currentStatusId" ->
+                    Comparator.comparing((ServiceChangeRequestSearchDto it) -> it.getCurrentStatusId().getCaption(), Comparator.nullsLast(Comparator.naturalOrder()));
+            case "orgId" ->
+                    Comparator.comparing((ServiceChangeRequestSearchDto it) -> it.getServiceId().getOrgCaption(), Comparator.nullsLast(Comparator.naturalOrder()));
+            case "recEmployeeId" ->
+                    Comparator.comparing(ServiceChangeRequestSearchDto::getRecEmployeeFullName, Comparator.nullsLast(Comparator.naturalOrder()));
+            case "createDate" ->
+                    Comparator.comparing(ServiceChangeRequestSearchDto::getCreateDate, Comparator.nullsLast(Comparator.naturalOrder()));
+            case "finishDate" ->
+                    Comparator.comparing(ServiceChangeRequestSearchDto::getFinishDate, Comparator.nullsLast(Comparator.naturalOrder()));
+            default -> null;
+        };
     }
 
 }

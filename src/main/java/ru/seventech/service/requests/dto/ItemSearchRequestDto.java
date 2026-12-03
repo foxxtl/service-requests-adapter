@@ -11,8 +11,8 @@ import java.util.Map;
 
 @Getter
 @Setter
-@EqualsAndHashCode
-public class ItemSearchRequestDto {
+@EqualsAndHashCode(callSuper = false)
+public class ItemSearchRequestDto extends ServiceChangeRequestDto {
 
     @JsonSetter(nulls = Nulls.SKIP)
     @Schema(description = "Набор фильтров для справочника service")
@@ -22,8 +22,6 @@ public class ItemSearchRequestDto {
     @Schema(description = "Набор фильтров для справочника service_req_add_values")
     private Map<String, Object> reqAddValuesFilter;
 
-    @JsonSetter(nulls = Nulls.SKIP)
-    @Schema(description = "Набор фильтров для справочника service_change_request")
-    private Map<String, Object> changeRequestFilter;
+
 
 }

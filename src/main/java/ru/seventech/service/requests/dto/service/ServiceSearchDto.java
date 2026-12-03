@@ -12,7 +12,6 @@ import ru.seventech.service.requests.dto.annotation.Uuidable;
 import ru.seventech.service.requests.dto.service.fields.PortalEku;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -74,7 +73,7 @@ public class ServiceSearchDto implements Uuidable {
     @NotFetch
     @JsonIgnore
     public String getRecEmployeeFullName() {
-        return Objects.nonNull(serviceChangeRequest) ? serviceChangeRequest.getRecEmployeeId().getFullName() : null;
+        return Objects.nonNull(serviceChangeRequest) ? serviceChangeRequest.getRecEmployeeFullName() : null;
     }
 
 }
