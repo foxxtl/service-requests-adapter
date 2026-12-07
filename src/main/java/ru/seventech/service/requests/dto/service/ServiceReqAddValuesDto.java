@@ -29,13 +29,16 @@ public class ServiceReqAddValuesDto {
 
     private LocalDate noticeSendDate;
 
+    private String serviceActualizeRecComment;
+
     private LocalDate serviceActualizeDate;
 
-    public ServiceReqAddValuesDto(UUID serviceId, LocalDate noticeSendDate) {
+    private LocalDate serviceActualizeRecDate;
+
+    public ServiceReqAddValuesDto(UUID serviceId) {
         CatalogItemDTO catalogItemDTO = new CatalogItemDTO();
         catalogItemDTO.put("uuid", serviceId);
         this.serviceId = catalogItemDTO;
-        this.noticeSendDate = noticeSendDate;
     }
 
     @NotFetch

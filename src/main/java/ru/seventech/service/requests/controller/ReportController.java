@@ -20,7 +20,7 @@ import ru.seventech.service.requests.service.ReportService;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(value = "/api/v1/report")
-//@PreAuthorize("@baseSecurityHelper.getCurrentUserOnline().hasAnyRole({'service_req_employee','service_req_chief'})")
+//@PreAuthorize("@baseSecurityHelper.getCurrentUserOnline().hasAnyRole({'service_reg_admin','service_reg_chief_admin'})")
 public class ReportController {
 
     private final ReportService reportService;

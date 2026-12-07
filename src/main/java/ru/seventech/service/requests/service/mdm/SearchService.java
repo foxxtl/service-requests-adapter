@@ -8,7 +8,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import ru.seventech.basetemplate.error.NotFoundException;
 import ru.seventech.service.requests.dto.NoticeTemplate;
+import ru.seventech.service.requests.dto.ProviderArmSettingsDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
+import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.enums.CatalogNames;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
@@ -51,6 +53,19 @@ public class SearchService {
     public List<ServiceDto> searchServices(Map<String, Object> filter) {
         return mdmApiService.searchCatalogItems(CatalogNames.SERVICE.getOrigin(),
                 filter, ServiceDto.class, 1, 1, new ParameterizedTypeReference<>() {
+                });
+    }
+
+
+    public List<UserProfileDto> searchUserProfile(Map<String, Object> filter) {
+        return mdmApiService.searchCatalogItems(CatalogNames.USER_PROFILE.getOrigin(),
+                filter, UserProfileDto.class, 1, 1, new ParameterizedTypeReference<>() {
+                });
+    }
+
+    public List<ProviderArmSettingsDto> searchProviderArmSettings(Map<String, Object> filter) {
+        return mdmApiService.searchCatalogItems(CatalogNames.SERVICE.getOrigin(),
+                filter, ProviderArmSettingsDto.class, 1, 1, new ParameterizedTypeReference<>() {
                 });
     }
 

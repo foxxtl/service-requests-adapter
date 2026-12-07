@@ -27,7 +27,7 @@ import java.util.UUID;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(value = "/api/v1/service")
-//@PreAuthorize("@baseSecurityHelper.getCurrentUserOnline().hasAnyRole({'service_req_employee','service_req_chief'})")
+//@PreAuthorize("@baseSecurityHelper.getCurrentUserOnline().hasAnyRole({'service_reg_admin','service_reg_chief_admin'})")
 public class ServiceController {
 
     private final ServiceResearchService researchService;
@@ -38,6 +38,13 @@ public class ServiceController {
     @Operation(summary = "Рассылка уведомлений об актуализации сведений в услугах")
     public ResponseEntity<HttpStatus> notice(@RequestBody @Valid NoticeRequestDto noticeRequestDto) {
         noticeRequestService.notice(noticeRequestDto);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    @PostMapping("/rec-actualize")
+    @Operation(summary = "Метод подтверждения актуальности услуг сотрдуником РЭЦ")
+    public ResponseEntity<HttpStatus> recActualize(@RequestBody @Valid NoticeRequestDto noticeRequestDto) {
+        noticeRequestService.recActualize(noticeRequestDto);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 

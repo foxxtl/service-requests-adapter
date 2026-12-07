@@ -95,9 +95,9 @@ public abstract class BaseService {
         return UUID.fromString(userInfo.getOrganization().getId());
     }
 
-    public String getUserEmail() {
+    public String getDisplayName() {
         UserInfo userInfo = getCurrentUserOnline();
-        return userInfo.getUser().getEmail();
+        return userInfo.getUser().getDisplayName();
     }
 
     public UUID getUserId() {
