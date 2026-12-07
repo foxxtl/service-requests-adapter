@@ -11,7 +11,6 @@ import ru.seventech.basetemplate.util.BaseSecurityHelper;
 import ru.seventech.service.requests.dto.NoticeRequestDto;
 import ru.seventech.service.requests.dto.ProviderArmSettingsDto;
 import ru.seventech.service.requests.dto.ServiceActionLogDto;
-
 import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.enums.CatalogNames;
 import ru.seventech.service.requests.dto.service.ServiceReqAddValuesDto;
@@ -41,10 +40,10 @@ public class NoticeRequestService extends BaseService {
     private final SearchService searchService;
     private final NotificationService notificationService;
     private final PlaceholderRenderer placeholderRenderer;
-    private final String ACTUALIZE_ACTION = "РЭЦ подтвердил актуальность услуги с текстом: %s, автор - %s, услуга: %s";
-    private final String SEND_EMAIL_ACTION = "РЭЦ направил уведомление об актуализации с текстом: %s, автор - %s, услуга: %s";
-    private final String NO_CONTACT_PERSON = "По услуге ${productName} (Код продукта: ${productNumber}) не найдено контактное лицо Провайдера.";
-    private final String ERROR_NOTICE = "По услуге ${productName} (Код продукта: ${productNumber}) не удалось отправить уведомление контактному лицу Провайдера на email ${contactEmail}.";
+    private final String ACTUALIZE_ACTION = "РЭЦ подтвердил актуальность услуги с текстом: %s, автор - %s, услуга: \"%s\"";
+    private final String SEND_EMAIL_ACTION = "РЭЦ направил уведомление об актуализации с текстом: %s, автор - %s, услуга: \"%s\"";
+    private final String NO_CONTACT_PERSON = "По услуге \"${productName}\" (Код продукта: ${productNumber}) не найдено контактное лицо Провайдера.";
+    private final String ERROR_NOTICE = "По услуге \"${productName}\" (Код продукта: ${productNumber}) не удалось отправить уведомление контактному лицу Провайдера на email ${contactEmail}.";
 
     public NoticeRequestService(BaseSecurityHelper securityHelper, RestTemplate rest, MdmApiService mdmApiService,
                                 SearchService searchService, NotificationService notificationService,
@@ -58,7 +57,7 @@ public class NoticeRequestService extends BaseService {
 
     public void notice(NoticeRequestDto noticeRequestDto) {
         List<String> sendErrorsArray = new ArrayList<>();
-        List<ServiceSearchDto> serviceList = searchService.searchServices(Map.of("uuid_in", noticeRequestDto.getServiceUuids()), null).getContent();
+        List<ServiceSearchDto> serviceList = searchService.searchServices(Map.of("uuid_in", noticeRequestDto.getServiceUuids()));
         List<UserProfileDto> userProfileList = searchUserProfileList(serviceList);
 
         // связываем список контактных лиц с организацией-провайдером
@@ -83,12 +82,12 @@ public class NoticeRequestService extends BaseService {
                         atLeastOneNotificationSend = true;
                     } catch (Exception e) {
                         log.error("Error while sending email", e);
-                        sendErrorsArray.add(placeholderRenderer.render(ERROR_NOTICE, getErrorNoticePlaceholders(serviceDto, getTargetEmail(profile.getEmails()).orElse(null))));
+                        sendErrorsArray.add(placeholderRenderer.render(ERROR_NOTICE, getErrorNoticePlaceholders(serviceDto, getTargetEmail(profile.getEmails()).orElse("не указан"))));
                     }
                 }
                 if (atLeastOneNotificationSend) {
                     createOrUpdateServiceReqAddValues(serviceDto.getUuid(), item -> item.setNoticeSendDate(LocalDate.now()));
-                    String actionText = SEND_EMAIL_ACTION.formatted(getDisplayName(), noticeRequestDto.getNoticeText(), serviceDto.getUuid());
+                    String actionText = SEND_EMAIL_ACTION.formatted(noticeRequestDto.getNoticeText(), getDisplayName(), serviceDto.getUuid());
                     createServiceLogAction(serviceDto.getUuid(), actionText);
                 }
             } else {
@@ -106,10 +105,10 @@ public class NoticeRequestService extends BaseService {
      */
     public void recActualize(NoticeRequestDto noticeRequestDto) {
         List<String> noticeArray = new ArrayList<>();
-        List<ServiceSearchDto> serviceList = searchService.searchServices(Map.of("uuid_in", noticeRequestDto.getServiceUuids()), null).getContent();
+        List<ServiceSearchDto> serviceList = searchService.searchServices(Map.of("uuid_in", noticeRequestDto.getServiceUuids()));
 
         for (ServiceSearchDto serviceDto : serviceList) {
-            String actionText = ACTUALIZE_ACTION.formatted(getDisplayName(), noticeRequestDto.getNoticeText(), serviceDto.getUuid());
+            String actionText = ACTUALIZE_ACTION.formatted(noticeRequestDto.getNoticeText(), getDisplayName(), serviceDto.getUuid());
             createServiceLogAction(serviceDto.getUuid(), actionText);
 
             createOrUpdateServiceReqAddValues(serviceDto.getUuid(), item -> {
@@ -117,7 +116,7 @@ public class NoticeRequestService extends BaseService {
                 item.setServiceActualizeRecComment(noticeRequestDto.getNoticeText());
             });
 
-            noticeArray.add("Услуга %s с идентификатором %s успешно актуализирована.".formatted(serviceDto.getProductName(), serviceDto.getUuid()));
+            noticeArray.add("Услуга \"%s\" с идентификатором %s успешно актуализирована.".formatted(serviceDto.getProductName(), serviceDto.getUuid()));
         }
         // TODO: map.of содержит случайный ключ.
         notificationService.sendEmail(getContactCenterEmail(), "armRECActualizationNoticeReport", null, Map.of("sendErrorsArray", noticeArray));
@@ -132,11 +131,15 @@ public class NoticeRequestService extends BaseService {
                 .map(it -> it.getOrgId().getUuid())
                 .toList();
 
+        if (CollectionUtils.isEmpty(orgUuidList)) {
+            return Collections.emptyList();
+        }
+
         Map<String, Object> filter = new HashMap<>();
         filter.put("blocked", false);
         filter.put("available", true);
         filter.put("emsRoles.emsOrgId_in", orgUuidList);
-        filter.put("emsRoles.emsRoleCode", "service_reg_provider");
+//        filter.put("emsRoles.emsRoleCode", "service_reg_provider");
 
         Map<String, Object> orCondition = new HashMap<>();
         orCondition.put("orgId_in", orgUuidList);
@@ -170,17 +173,16 @@ public class NoticeRequestService extends BaseService {
 
     private void createOrUpdateServiceReqAddValues(UUID serviceUuid, Consumer<ServiceReqAddValuesDto> mapper) {
         List<ServiceReqAddValuesDto> serviceReqAdd = searchService.searchServiceReqAddValues(Map.of("serviceId", serviceUuid));
-        String origin = CatalogNames.SERVICE_REQ_ADD_VALUES.getOrigin();
 
         if (CollectionUtils.isEmpty(serviceReqAdd)) {
             ServiceReqAddValuesDto newItem = new ServiceReqAddValuesDto(serviceUuid);
             mapper.accept(newItem);
-            mdmApiService.createCatalogItem(origin, newItem, new ParameterizedTypeReference<>() {
+            mdmApiService.createCatalogItem(CatalogNames.SERVICE_REQ_ADD_VALUES.getOrigin(), newItem, new ParameterizedTypeReference<>() {
             });
         } else {
             ServiceReqAddValuesDto existingItem = serviceReqAdd.get(0);
             mapper.accept(existingItem);
-            mdmApiService.updateCatalogItem(origin, existingItem.getUuid(), existingItem, new ParameterizedTypeReference<>() {
+            mdmApiService.updateCatalogItem(CatalogNames.SERVICE_REQ_ADD_VALUES.getOrigin(), existingItem.getUuid(), existingItem, new ParameterizedTypeReference<>() {
             });
         }
     }

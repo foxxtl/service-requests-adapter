@@ -50,9 +50,9 @@ public class SearchService {
                 });
     }
 
-    public List<ServiceDto> searchServices(Map<String, Object> filter) {
+    public List<ServiceSearchDto> searchServices(Map<String, Object> filter) {
         return mdmApiService.searchCatalogItems(CatalogNames.SERVICE.getOrigin(),
-                filter, ServiceDto.class, 1, 1, new ParameterizedTypeReference<>() {
+                filter, ServiceSearchDto.class, 1, 1, new ParameterizedTypeReference<>() {
                 });
     }
 

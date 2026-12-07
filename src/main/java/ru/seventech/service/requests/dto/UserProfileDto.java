@@ -1,5 +1,6 @@
 package ru.seventech.service.requests.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,12 +16,14 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Getter
+@Setter
+@JsonIgnoreProperties(ignoreUnknown = true)
 @AllArgsConstructor
 public class UserProfileDto implements Uuidable {
 
     private UUID uuid;
 
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "firstName")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "orgId")
     private OrgDto orgId;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "firstName")

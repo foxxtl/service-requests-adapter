@@ -1,5 +1,6 @@
 package ru.seventech.service.requests.dto.service;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -24,15 +25,18 @@ public class ServiceReqAddValuesDto {
 
     //TODO: не опасно ли это для создания записи
     @NotNull
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "serviceId")
+//    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "serviceId")
     private CatalogItemDTO serviceId;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate noticeSendDate;
 
     private String serviceActualizeRecComment;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate serviceActualizeDate;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate serviceActualizeRecDate;
 
     public ServiceReqAddValuesDto(UUID serviceId) {
