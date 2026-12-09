@@ -60,6 +60,9 @@ public class ServiceChangeRequestService extends BaseService {
         this.serviceItemCache = Caffeine.newBuilder().expireAfterWrite(timeToLive).maximumSize(capacity).build();
     }
 
+    /**
+     * Метод поиска запроса
+     */
     public PageResponse<ServiceChangeRequestSimpleDto> search(Map<String, Object> serviceChangeReqFilter, Pageable pageable) {
         HashMap<String, Object> filter = buildFilter(serviceChangeReqFilter);
         SearchServiceChangeReqCacheKey cacheKey = new SearchServiceChangeReqCacheKey(filter, pageable);
@@ -74,6 +77,9 @@ public class ServiceChangeRequestService extends BaseService {
         return result;
     }
 
+    /**
+     * Метод получения запроса по идентификатору
+     */
     public ServiceDto getItem(UUID uuid) {
         ServiceDto cacheResult = serviceItemCache.getIfPresent(uuid);
         if (Objects.nonNull(cacheResult)) {
@@ -91,6 +97,9 @@ public class ServiceChangeRequestService extends BaseService {
         return result;
     }
 
+    /**
+     * Метод создает запрос и логирует действия
+     */
     public CatalogItemDTO create(UUID serviceUuid) {
         ServiceChangeRequestSimpleDto item = createDto(serviceUuid);
         ServiceChangeRequestSimpleDto res = mdmApiService.createCatalogItem(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), item, new ParameterizedTypeReference<>() {
