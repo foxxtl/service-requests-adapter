@@ -9,7 +9,6 @@ import java.util.UUID;
 
 @Getter
 @Setter
-@NoArgsConstructor
 public class RegionServEKU implements Uuidable {
 
     private UUID uuid;
@@ -17,7 +16,6 @@ public class RegionServEKU implements Uuidable {
 
     @Getter
     @Setter
-    @NoArgsConstructor
     public static class Name implements Uuidable {
         private UUID uuid;
         private String regionName;

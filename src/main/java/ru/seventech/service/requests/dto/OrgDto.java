@@ -14,5 +14,6 @@ public class OrgDto implements Uuidable {
 
     private UUID uuid;
     private String caption;
+    private String description;
 
 }

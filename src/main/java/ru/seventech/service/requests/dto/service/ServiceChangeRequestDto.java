@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
-import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
+import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
 import ru.seventech.service.requests.dto.ServiceChangesDto;
 import ru.seventech.service.requests.dto.ServiceRequestStatusDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
@@ -20,7 +20,7 @@ import java.util.UUID;
 @Setter
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Schema(description = "DTO для справочника service_change_request")
-public class ServiceChangeRequestDto extends ServiceChangeRequestSearchDto {
+public class ServiceChangeRequestDto extends ServiceChangeRequestSimpleDto {
 
     @NotNull
     private Integer startVersion;

@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import ru.seventech.service.requests.dto.OrgDto;
-import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
+import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
 import ru.seventech.service.requests.dto.annotation.NotFetch;
 import ru.seventech.service.requests.dto.annotation.Uuidable;
 import ru.seventech.service.requests.dto.service.fields.PortalEku;
@@ -29,11 +29,13 @@ public class ServiceSearchDto implements Uuidable {
 
     private PortalEku publicPortalEKU;
 
+    private Boolean freezed;
+
     private OrgDto orgId;
 
     @NotFetch
     @Schema(description = "Данные по связанной записи service_change_request")
-    private ServiceChangeRequestSearchDto serviceChangeRequest;
+    private ServiceChangeRequestSimpleDto serviceChangeRequest;
 
     @NotFetch
     @Schema(description = "Данные по связанной записи service_req_add_values")

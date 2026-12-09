@@ -21,7 +21,7 @@ import java.util.UUID;
 @Setter
 @Schema(description = "DTO справочника service_change_request")
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ServiceChangeRequestSearchDto implements Uuidable {
+public class ServiceChangeRequestSimpleDto implements Uuidable {
 
     private UUID uuid;
 

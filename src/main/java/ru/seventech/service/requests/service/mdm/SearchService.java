@@ -9,7 +9,7 @@ import org.springframework.util.CollectionUtils;
 import ru.seventech.basetemplate.error.NotFoundException;
 import ru.seventech.service.requests.dto.NoticeTemplate;
 import ru.seventech.service.requests.dto.ProviderArmSettingsDto;
-import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
+import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.enums.CatalogNames;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
@@ -33,33 +33,33 @@ public class SearchService {
 
     public List<ServiceChangeRequestDto> searchServiceChangeRequest(Map<String, Object> filter) {
         return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(),
-                filter, ServiceChangeRequestDto.class, 1, 1, new ParameterizedTypeReference<>() {
+                filter, ServiceChangeRequestDto.class, 2, 2, new ParameterizedTypeReference<>() {
                 });
     }
 
-    public PageResponse<ServiceChangeRequestSearchDto> searchServiceChangeRequestSearch(Map<String, Object> filter, Pageable pageable) {
+    public PageResponse<ServiceChangeRequestSimpleDto> searchServiceChangeRequestSimpleDto(Map<String, Object> filter, Pageable pageable) {
         return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(),
-                filter, pageable, ServiceChangeRequestSearchDto.class, 1, 1, new ParameterizedTypeReference<>() {
+                filter, pageable, ServiceChangeRequestSimpleDto.class, 2, 2, new ParameterizedTypeReference<>() {
                 });
     }
 
     public ServiceChangeRequestDto getProviderItem(UUID uuid) {
         return mdmApiService.getCatalogItem(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(),
-                uuid, ServiceChangeRequestDto.class, 1, 1,
+                uuid, ServiceChangeRequestDto.class, 2, 2,
                 new ParameterizedTypeReference<>() {
                 });
     }
 
     public List<ServiceSearchDto> searchServices(Map<String, Object> filter) {
         return mdmApiService.searchCatalogItems(CatalogNames.SERVICE.getOrigin(),
-                filter, ServiceSearchDto.class, 1, 1, new ParameterizedTypeReference<>() {
+                filter, ServiceSearchDto.class, 2, 2, new ParameterizedTypeReference<>() {
                 });
     }
 
 
     public List<UserProfileDto> searchUserProfile(Map<String, Object> filter) {
         return mdmApiService.searchCatalogItems(CatalogNames.USER_PROFILE.getOrigin(),
-                filter, UserProfileDto.class, 1, 1, new ParameterizedTypeReference<>() {
+                filter, UserProfileDto.class, 2, 2, new ParameterizedTypeReference<>() {
                 });
     }
 

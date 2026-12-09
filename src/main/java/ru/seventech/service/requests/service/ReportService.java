@@ -8,7 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ru.seventech.basetemplate.error.CustomMessageException;
 import ru.seventech.service.requests.dto.ItemSearchRequestDto;
-import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
+import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
 import ru.seventech.service.requests.dto.enums.ReportCatalogType;
 import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
 import ru.seventech.service.requests.dto.service.ServiceReqAddValuesDto;
@@ -70,7 +70,7 @@ public class ReportService extends ReportUtilService {
             row.createCell(cellIndex++).setCellValue(getStringValue(service.getPublicPortalEKU().getValue()));
             row.createCell(cellIndex++).setCellValue(getStringValue(service.getOrgCaption()));
 
-            ServiceChangeRequestSearchDto serviceChangeRequest = Objects.nonNull(service.getServiceChangeRequest()) ? service.getServiceChangeRequest() : new ServiceChangeRequestDto();
+            ServiceChangeRequestSimpleDto serviceChangeRequest = Objects.nonNull(service.getServiceChangeRequest()) ? service.getServiceChangeRequest() : new ServiceChangeRequestDto();
             ServiceReqAddValuesDto reqAddValuesDto = Objects.nonNull(service.getServiceReqAddValues()) ? service.getServiceReqAddValues() : new ServiceReqAddValuesDto();
 
             row.createCell(cellIndex++).setCellValue(dateToString(serviceChangeRequest.getCreateDate()));
@@ -81,9 +81,9 @@ public class ReportService extends ReportUtilService {
 
     private void fillServiceChangeReqSheet(Sheet sheet, ItemSearchRequestDto requestDTO, Pageable pageable) {
         int rowIndex = 1;
-        List<ServiceChangeRequestSearchDto> changeReqList = serviceChangeRequestService.search(requestDTO.getChangeRequestFilter(), pageable).getContent();
+        List<ServiceChangeRequestSimpleDto> changeReqList = serviceChangeRequestService.search(requestDTO.getChangeRequestFilter(), pageable).getContent();
 
-        for (ServiceChangeRequestSearchDto serviceChangeRequest : changeReqList) {
+        for (ServiceChangeRequestSimpleDto serviceChangeRequest : changeReqList) {
             int cellIndex = 0;
             Row row = sheet.createRow(rowIndex++);
             row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getRequestNumber()));

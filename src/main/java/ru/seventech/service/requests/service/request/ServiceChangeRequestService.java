@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.RestTemplate;
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
-import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
+import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
 import ru.seventech.service.requests.dto.ServiceChangesDto;
 import ru.seventech.service.requests.dto.cache.SearchServiceChangeReqCacheKey;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
@@ -37,7 +37,7 @@ public class ServiceChangeRequestService extends BaseService {
 
     private final SearchService searchService;
 
-    private final Cache<SearchServiceChangeReqCacheKey, PageResponse<ServiceChangeRequestSearchDto>> serviceSearchCache;
+    private final Cache<SearchServiceChangeReqCacheKey, PageResponse<ServiceChangeRequestSimpleDto>> serviceSearchCache;
     private final Cache<UUID, ServiceDto> serviceItemCache;
 
     public ServiceChangeRequestService(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService,
@@ -49,15 +49,15 @@ public class ServiceChangeRequestService extends BaseService {
         this.serviceItemCache = Caffeine.newBuilder().expireAfterWrite(timeToLive).maximumSize(capacity).build();
     }
 
-    public PageResponse<ServiceChangeRequestSearchDto> search(Map<String, Object> serviceChangeReqFilter, Pageable pageable) {
+    public PageResponse<ServiceChangeRequestSimpleDto> search(Map<String, Object> serviceChangeReqFilter, Pageable pageable) {
         HashMap<String, Object> filter = buildFilter(serviceChangeReqFilter);
         SearchServiceChangeReqCacheKey cacheKey = new SearchServiceChangeReqCacheKey(filter, pageable);
-        PageResponse<ServiceChangeRequestSearchDto> cacheResult = serviceSearchCache.getIfPresent(cacheKey);
+        PageResponse<ServiceChangeRequestSimpleDto> cacheResult = serviceSearchCache.getIfPresent(cacheKey);
         if (Objects.nonNull(cacheResult)) {
             return cacheResult;
         }
 
-        PageResponse<ServiceChangeRequestSearchDto> result = searchService.searchServiceChangeRequestSearch(filter, pageable);
+        PageResponse<ServiceChangeRequestSimpleDto> result = searchService.searchServiceChangeRequestSimpleDto(filter, pageable);
         sortResult(result.getContent(), pageable);
         serviceSearchCache.put(cacheKey, result);
         return result;
@@ -102,15 +102,15 @@ public class ServiceChangeRequestService extends BaseService {
         return filter;
     }
 
-    private void sortResult(List<ServiceChangeRequestSearchDto> serviceList, Pageable pageable) {
+    private void sortResult(List<ServiceChangeRequestSimpleDto> serviceList, Pageable pageable) {
         if (CollectionUtils.isEmpty(serviceList) || pageable.getSort().isUnsorted()) {
             return;
         }
 
-        Comparator<ServiceChangeRequestSearchDto> comparator = null;
+        Comparator<ServiceChangeRequestSimpleDto> comparator = null;
 
         for (Sort.Order order : pageable.getSort()) {
-            Comparator<ServiceChangeRequestSearchDto> currentComparator = getComparatorForProperty(order.getProperty());
+            Comparator<ServiceChangeRequestSimpleDto> currentComparator = getComparatorForProperty(order.getProperty());
 
             if (currentComparator != null) {
                 if (order.isDescending()) {
@@ -130,24 +130,24 @@ public class ServiceChangeRequestService extends BaseService {
         serviceList.sort(comparator);
     }
 
-    private Comparator<ServiceChangeRequestSearchDto> getComparatorForProperty(String property) {
+    private Comparator<ServiceChangeRequestSimpleDto> getComparatorForProperty(String property) {
         return switch (property) {
             case "requestNumber" ->
-                    Comparator.comparing(ServiceChangeRequestSearchDto::getRequestNumber, Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing(ServiceChangeRequestSimpleDto::getRequestNumber, Comparator.nullsLast(Comparator.naturalOrder()));
             case "productName" ->
-                    Comparator.comparing((ServiceChangeRequestSearchDto it) -> it.getServiceId().getProductName(), Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing((ServiceChangeRequestSimpleDto it) -> it.getServiceId().getProductName(), Comparator.nullsLast(Comparator.naturalOrder()));
             case "productNumber" ->
-                    Comparator.comparing((ServiceChangeRequestSearchDto it) -> it.getServiceId().getProductNumber(), Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing((ServiceChangeRequestSimpleDto it) -> it.getServiceId().getProductNumber(), Comparator.nullsLast(Comparator.naturalOrder()));
             case "currentStatusId" ->
-                    Comparator.comparing((ServiceChangeRequestSearchDto it) -> it.getCurrentStatusId().getCaption(), Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing((ServiceChangeRequestSimpleDto it) -> it.getCurrentStatusId().getCaption(), Comparator.nullsLast(Comparator.naturalOrder()));
             case "orgId" ->
-                    Comparator.comparing((ServiceChangeRequestSearchDto it) -> it.getServiceId().getOrgCaption(), Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing((ServiceChangeRequestSimpleDto it) -> it.getServiceId().getOrgCaption(), Comparator.nullsLast(Comparator.naturalOrder()));
             case "recEmployeeId" ->
-                    Comparator.comparing(ServiceChangeRequestSearchDto::getRecEmployeeFullName, Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing(ServiceChangeRequestSimpleDto::getRecEmployeeFullName, Comparator.nullsLast(Comparator.naturalOrder()));
             case "createDate" ->
-                    Comparator.comparing(ServiceChangeRequestSearchDto::getCreateDate, Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing(ServiceChangeRequestSimpleDto::getCreateDate, Comparator.nullsLast(Comparator.naturalOrder()));
             case "finishDate" ->
-                    Comparator.comparing(ServiceChangeRequestSearchDto::getFinishDate, Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing(ServiceChangeRequestSimpleDto::getFinishDate, Comparator.nullsLast(Comparator.naturalOrder()));
             default -> null;
         };
     }

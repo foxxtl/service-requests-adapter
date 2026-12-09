@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ru.seventech.service.requests.dto.ServiceChangeRequestDto;
-import ru.seventech.service.requests.dto.ServiceChangeRequestSearchDto;
+import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceDto;
 import ru.seventech.service.requests.service.request.ServiceChangeRequestService;
@@ -30,7 +29,7 @@ public class ServiceChangeRequestController {
     //TODO: лишние атрибуты ответа orgProviderId, sendToRecDate
     @PostMapping("/search")
     @Operation(summary = "Получение перечня запросов Провайдера, доступных пользователю")
-    public PageResponse<ServiceChangeRequestSearchDto> search(@RequestBody ServiceChangeRequestDto requestDTO,
+    public PageResponse<ServiceChangeRequestSimpleDto> search(@RequestBody ServiceChangeRequestDto requestDTO,
                                                               @ParameterObject Pageable pageable) {
         return serviceChangeRequestService.search(requestDTO.getChangeRequestFilter(), pageable);
     }
