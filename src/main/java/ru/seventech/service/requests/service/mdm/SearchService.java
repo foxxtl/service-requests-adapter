@@ -12,6 +12,7 @@ import ru.seventech.service.requests.dto.ProviderArmSettingsDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.enums.CatalogNames;
+import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
 import ru.seventech.service.requests.dto.service.ServiceDto;
@@ -34,6 +35,12 @@ public class SearchService {
     public List<ServiceChangeRequestDto> searchServiceChangeRequest(Map<String, Object> filter) {
         return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(),
                 filter, ServiceChangeRequestDto.class, 2, 2, new ParameterizedTypeReference<>() {
+                });
+    }
+
+    public List<CatalogItemDTO> searchServiceRequestStatuses(Map<String, Object> filter) {
+        return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_REQUEST_STATUSES.getOrigin(),
+                filter, CatalogItemDTO.class, 0, 0, new ParameterizedTypeReference<>() {
                 });
     }
 

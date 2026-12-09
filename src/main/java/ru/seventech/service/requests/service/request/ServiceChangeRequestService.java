@@ -5,6 +5,7 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
@@ -12,16 +13,24 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.RestTemplate;
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
+import ru.seventech.service.requests.dto.OrgDto;
+import ru.seventech.service.requests.dto.ServiceActionLogDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
 import ru.seventech.service.requests.dto.ServiceChangesDto;
+import ru.seventech.service.requests.dto.ServiceRequestStatusDto;
 import ru.seventech.service.requests.dto.cache.SearchServiceChangeReqCacheKey;
+import ru.seventech.service.requests.dto.enums.CatalogNames;
+import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
 import ru.seventech.service.requests.dto.service.ServiceDto;
+import ru.seventech.service.requests.dto.service.ServiceSearchDto;
 import ru.seventech.service.requests.service.BaseService;
+import ru.seventech.service.requests.service.mdm.MdmApiService;
 import ru.seventech.service.requests.service.mdm.SearchService;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -36,15 +45,17 @@ import java.util.UUID;
 public class ServiceChangeRequestService extends BaseService {
 
     private final SearchService searchService;
+    private final MdmApiService mdmApiService;
 
     private final Cache<SearchServiceChangeReqCacheKey, PageResponse<ServiceChangeRequestSimpleDto>> serviceSearchCache;
     private final Cache<UUID, ServiceDto> serviceItemCache;
 
-    public ServiceChangeRequestService(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService,
+    public ServiceChangeRequestService(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService, MdmApiService mdmApiService,
                                        @Value("${cache.search.time-to-live}") Duration timeToLive,
                                        @Value("${cache.search.capacity}") int capacity) {
         super(securityHelper, rest);
         this.searchService = searchService;
+        this.mdmApiService = mdmApiService;
         this.serviceSearchCache = Caffeine.newBuilder().expireAfterWrite(timeToLive).maximumSize(capacity).build();
         this.serviceItemCache = Caffeine.newBuilder().expireAfterWrite(timeToLive).maximumSize(capacity).build();
     }
@@ -78,6 +89,35 @@ public class ServiceChangeRequestService extends BaseService {
         result.setServiceChangeRequest(serviceChangeReqDto);
         serviceItemCache.put(uuid, result);
         return result;
+    }
+
+    public CatalogItemDTO create(UUID serviceUuid) {
+        ServiceChangeRequestSimpleDto item = createDto(serviceUuid);
+        ServiceChangeRequestSimpleDto res = mdmApiService.createCatalogItem(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), item, new ParameterizedTypeReference<>() {
+        });
+
+        String author = getDisplayName();
+        String actionText = "%s создал запрос №%s".formatted(author, item.getRequestNumber());
+        ServiceActionLogDto serviceActionLogDto = new ServiceActionLogDto(author, actionText, serviceUuid);
+        mdmApiService.createCatalogItem(CatalogNames.SERVICE_ACTION_LOG.getOrigin(), serviceActionLogDto, new ParameterizedTypeReference<>() {
+        });
+
+        return new CatalogItemDTO(res.getUuid());
+    }
+
+    private ServiceChangeRequestSimpleDto createDto(UUID serviceUuid) {
+        ServiceDto serviceItem = searchService.getServiceItem(serviceUuid);
+        CatalogItemDTO statusDto = searchService.searchServiceRequestStatuses(Map.of("code", "new")).get(0);
+        PageResponse<ServiceChangeRequestSimpleDto> response = searchService.searchServiceChangeRequestSimpleDto(Map.of("serviceId", serviceItem), Pageable.ofSize(1000));
+
+        ServiceChangeRequestSimpleDto item = new ServiceChangeRequestSimpleDto();
+        item.setRequestNumber("%s-%s".formatted(serviceItem.getProductNumber(), response.getTotalElements() + 1));
+        item.setOrgProviderId(new OrgDto(getUserOrgId()));
+        item.setServiceId(new ServiceSearchDto(serviceUuid));
+        item.setCurrentStatusId(new ServiceRequestStatusDto(statusDto.getUuid()));
+        item.setCurrentStatusDate(LocalDate.now());
+        item.setStartVersion(1);
+        return item;
     }
 
     /**
@@ -151,5 +191,6 @@ public class ServiceChangeRequestService extends BaseService {
             default -> null;
         };
     }
+
 
 }

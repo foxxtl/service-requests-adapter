@@ -28,9 +28,13 @@ public class ServiceChangeRequestSimpleDto implements Uuidable {
     @NotNull
     private OrgDto orgProviderId;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate sendToRecDate;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate finishDate;
+
+    private int startVersion;
 
     @NotNull
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ")
@@ -44,6 +48,7 @@ public class ServiceChangeRequestSimpleDto implements Uuidable {
     @NotNull
     private ServiceRequestStatusDto currentStatusId;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDate currentStatusDate;
 
     @NotNull

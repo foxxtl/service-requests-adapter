@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ru.seventech.service.requests.dto.OrgDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
@@ -18,6 +19,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @Schema(description = "DTO справочника service")
+@NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ServiceSearchDto implements Uuidable {
 
@@ -32,6 +34,10 @@ public class ServiceSearchDto implements Uuidable {
     private Boolean freezed;
 
     private OrgDto orgId;
+
+    public ServiceSearchDto(UUID uuid) {
+        this.uuid = uuid;
+    }
 
     @NotFetch
     @Schema(description = "Данные по связанной записи service_change_request")

@@ -15,4 +15,8 @@ public class CatalogItemDTO extends HashMap<String, Object> implements Uuidable 
         return StringUtils.isEmpty(uuid) ? null : UUID.fromString(uuid);
     }
 
+    public CatalogItemDTO(UUID uuid) {
+        put("uuid", uuid);
+    }
+
 }

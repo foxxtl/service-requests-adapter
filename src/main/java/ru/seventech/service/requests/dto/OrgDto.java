@@ -16,4 +16,8 @@ public class OrgDto implements Uuidable {
     private String caption;
     private String description;
 
+    public OrgDto(UUID uuid) {
+        this.uuid = uuid;
+    }
+
 }

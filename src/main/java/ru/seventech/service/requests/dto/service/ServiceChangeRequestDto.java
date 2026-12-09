@@ -22,8 +22,7 @@ import java.util.UUID;
 @Schema(description = "DTO для справочника service_change_request")
 public class ServiceChangeRequestDto extends ServiceChangeRequestSimpleDto {
 
-    @NotNull
-    private Integer startVersion;
+
 
     private Integer nextVersion;
 
