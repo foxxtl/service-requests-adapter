@@ -1,7 +1,5 @@
 package ru.seventech.service.requests.dto.service.fields;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -20,17 +18,12 @@ public enum PortalEku {
     private final String id;
     private final String value;
 
-    @JsonCreator
-    public static PortalEku fromId(String id) {
+
+    public static String valueFromId(String id) {
         for (PortalEku eku : values()) {
-            if (Objects.equals(eku.id, id)) return eku;
+            if (Objects.equals(eku.id, id)) return eku.value;
         }
         return null;
-    }
-
-    @JsonValue
-    public String getValue() {
-        return value;
     }
 
 }

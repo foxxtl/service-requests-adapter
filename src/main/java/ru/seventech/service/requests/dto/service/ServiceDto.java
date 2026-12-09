@@ -65,14 +65,14 @@ public class ServiceDto extends ServiceSearchDto {
     private DirectionVedId directionVedId;
 
     // значения из списка
-    private MspEKU mspEKU;
-    private SubsideType subsideType;
-    private List<BranchExpImp> branchExpImp;
-    private TerrSementEKU terrSementEKU;
-    private TypeServicePayment typeServicePayment;
-    private AvailabilityRegions availabilityRegions;
-    private List<ClientCategoryEKU> clientCategoryEKU;
-    private SubsideRecSelection subsideRecipientsSelection;
+    private String mspEKU;
+    private String subsideType;
+    private List<String> branchExpImp;
+    private String terrSementEKU;
+    private String typeServicePayment;
+    private String availabilityRegions;
+    private List<String> clientCategoryEKU;
+    private String subsideRecipientsSelection;
 
     // детализации
     private List<EcmDocs> ecmDocs;

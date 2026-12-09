@@ -64,14 +64,11 @@ public abstract class BaseService {
         }
     }
 
-    public <T> T entityAction(Object requestBody, URI url, HttpMethod method, HttpHeaders headers,
-                              ParameterizedTypeReference<T> typeReference) {
-        ResponseEntity<T> response = getRest().
-                exchange(
-                        request(requestBody, headers, method, url),
-                        typeReference
-                );
-
+    public <T> T entityAction(Object requestBody, URI url, HttpMethod method, HttpHeaders headers, Class<T> responseType) {
+        ResponseEntity<T> response = getRest().exchange(
+                request(requestBody, headers, method, url),
+                responseType
+        );
         return response.getBody();
     }
 

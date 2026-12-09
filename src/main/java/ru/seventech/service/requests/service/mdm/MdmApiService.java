@@ -2,12 +2,11 @@ package ru.seventech.service.requests.service.mdm;
 
 import com.google.common.collect.ImmutableMap;
 import lombok.extern.slf4j.Slf4j;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.core.ResolvableType;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -51,15 +50,13 @@ public class MdmApiService extends BaseService {
     }
 
     public <T> List<T> searchCatalogItems(String catalogIdentifier, Map<String, Object> filter,
-                                          Class<T> clazz, int deepRefs, int deepDetails,
-                                          ParameterizedTypeReference<PageResponse<T>> typeReference) {
-        PageResponse<T> pageResponse = searchPageCatalogItems(catalogIdentifier, filter, null, clazz, deepRefs, deepDetails, typeReference);
+                                          Class<T> clazz, int deepRefs, int deepDetails) {
+        PageResponse<T> pageResponse = searchPageCatalogItems(catalogIdentifier, filter, null, clazz, deepRefs, deepDetails);
         return pageResponse.getContent();
     }
 
     public <T> PageResponse<T> searchPageCatalogItems(String catalogIdentifier, Map<String, Object> filter, Pageable pageable,
-                                                      Class<T> clazz, int deepRefs, int deepDetails,
-                                                      ParameterizedTypeReference<PageResponse<T>> typeReference) {
+                                                      Class<T> clazz, int deepRefs, int deepDetails) {
         URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + searchPath,
                 ImmutableMap.of("catalogIdentifier", catalogIdentifier));
 
@@ -70,39 +67,37 @@ public class MdmApiService extends BaseService {
         List<Object> fetchFields = fetchFilterConverter.convert(clazz, deepRefs, deepDetails);
         ItemParamsRequestDTO paramsRequestDto = new ItemParamsRequestDTO(filter, fetchFields);
 
-        return getPageItemsListAction(paramsRequestDto, expand, HttpMethod.POST, headers(true), typeReference);
+        ResolvableType resolvableType = ResolvableType.forClassWithGenerics(PageResponse.class, clazz);
+
+        return getPageItemsListAction(paramsRequestDto, expand, HttpMethod.POST, headers(true), ParameterizedTypeReference.forType(resolvableType.getType()));
     }
 
 
-    public <T> T getCatalogItem(String catalogIdentifier, UUID uuid, Class<T> clazz, int deepRefs, int deepDetails, ParameterizedTypeReference<T> typeReference) {
-
+    public <T> T getCatalogItem(String catalogIdentifier, UUID uuid, Class<T> clazz, int deepRefs, int deepDetails) {
         URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + itemPath,
-                ImmutableMap.of("catalogIdentifier", catalogIdentifier, "uuid", uuid));
-
+                ImmutableMap.of("catalogIdentifier", catalogIdentifier, "uuid", uuid)
+        );
         List<Object> fetchFields = fetchFilterConverter.convert(clazz, deepRefs, deepDetails);
         Map<String, Object> requestBody = Map.of("fetchFields", fetchFields);
-
-        return entityAction(requestBody, expand, HttpMethod.POST, headers(true), typeReference);
+        return entityAction(requestBody, expand, HttpMethod.POST, headers(true), clazz);
     }
 
-    public <T> T updateCatalogItem(String catalogIdentifier, UUID uuid, Object updateDto,
-                                   ParameterizedTypeReference<T> typeReference) {
+    public <T> T updateCatalogItem(String catalogIdentifier, UUID uuid, Object updateDto, Class<T> clazz) {
         URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + catalogItemPathV1,
                 ImmutableMap.of("catalogIdentifier", catalogIdentifier, "uuid", uuid));
 
         Map<String, Object> requestBody = Map.of("fields", updateDto);
 
-        return entityAction(requestBody, expand, HttpMethod.PUT, headers(true), typeReference);
+        return entityAction(requestBody, expand, HttpMethod.PUT, headers(true), clazz);
     }
 
-    public <T> T createCatalogItem(String catalogIdentifier, Object createDto,
-                                   ParameterizedTypeReference<T> typeReference) {
+    public <T> T createCatalogItem(String catalogIdentifier, Object createDto, Class<T> clazz) {
         URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + createPath,
                 ImmutableMap.of("catalogIdentifier", catalogIdentifier));
 
         Map<String, Object> requestBody = Map.of("fields", createDto);
 
-        return entityAction(requestBody, expand, HttpMethod.POST, headers(true), typeReference);
+        return entityAction(requestBody, expand, HttpMethod.POST, headers(true), clazz);
     }
 
     private URI setPageSizeParams(URI expand, Pageable pageable) {

@@ -171,8 +171,7 @@ public class NoticeRequestService extends BaseService {
 
     private void createServiceLogAction(UUID serviceUuid, String actionText) {
         ServiceActionLogDto serviceActionLogDto = new ServiceActionLogDto(getDisplayName(), actionText, serviceUuid);
-        mdmApiService.createCatalogItem(CatalogNames.SERVICE_ACTION_LOG.getOrigin(), serviceActionLogDto, new ParameterizedTypeReference<>() {
-        });
+        mdmApiService.createCatalogItem(CatalogNames.SERVICE_ACTION_LOG.getOrigin(), serviceActionLogDto, ServiceActionLogDto.class);
     }
 
     private void createOrUpdateServiceReqAddValues(UUID serviceUuid, Consumer<ServiceReqAddValuesDto> mapper) {
@@ -181,13 +180,11 @@ public class NoticeRequestService extends BaseService {
         if (CollectionUtils.isEmpty(serviceReqAdd)) {
             ServiceReqAddValuesDto newItem = new ServiceReqAddValuesDto(serviceUuid);
             mapper.accept(newItem);
-            mdmApiService.createCatalogItem(CatalogNames.SERVICE_REQ_ADD_VALUES.getOrigin(), newItem, new ParameterizedTypeReference<>() {
-            });
+            mdmApiService.createCatalogItem(CatalogNames.SERVICE_REQ_ADD_VALUES.getOrigin(), newItem, ServiceReqAddValuesDto.class);
         } else {
             ServiceReqAddValuesDto existingItem = serviceReqAdd.get(0);
             mapper.accept(existingItem);
-            mdmApiService.updateCatalogItem(CatalogNames.SERVICE_REQ_ADD_VALUES.getOrigin(), existingItem.getUuid(), existingItem, new ParameterizedTypeReference<>() {
-            });
+            mdmApiService.updateCatalogItem(CatalogNames.SERVICE_REQ_ADD_VALUES.getOrigin(), existingItem.getUuid(), existingItem, ServiceReqAddValuesDto.class);
         }
     }
 

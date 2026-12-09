@@ -102,21 +102,19 @@ public class ServiceChangeRequestService extends BaseService {
      */
     public CatalogItemDTO create(UUID serviceUuid) {
         ServiceChangeRequestSimpleDto item = createDto(serviceUuid);
-        ServiceChangeRequestSimpleDto res = mdmApiService.createCatalogItem(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), item, new ParameterizedTypeReference<>() {
-        });
+        ServiceChangeRequestSimpleDto res = mdmApiService.createCatalogItem(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), item, ServiceChangeRequestSimpleDto.class);
 
         String author = getDisplayName();
         String actionText = "%s создал запрос №%s".formatted(author, item.getRequestNumber());
         ServiceActionLogDto serviceActionLogDto = new ServiceActionLogDto(author, actionText, serviceUuid);
-        mdmApiService.createCatalogItem(CatalogNames.SERVICE_ACTION_LOG.getOrigin(), serviceActionLogDto, new ParameterizedTypeReference<>() {
-        });
+        mdmApiService.createCatalogItem(CatalogNames.SERVICE_ACTION_LOG.getOrigin(), serviceActionLogDto, ServiceActionLogDto.class);
 
         return new CatalogItemDTO(res.getUuid());
     }
 
     private ServiceChangeRequestSimpleDto createDto(UUID serviceUuid) {
         ServiceSearchDto serviceItem = searchService.getServiceItem(serviceUuid, ServiceSearchDto.class);
-        CatalogItemDTO statusDto = searchService.searchServiceChangeRequest(Map.of("code", "new"), null, CatalogItemDTO.class).getContent().get(0);
+        CatalogItemDTO statusDto = searchService.searchServiceReqStatuses(Map.of("code", "new"), null, CatalogItemDTO.class).getContent().get(0);
         PageResponse<ServiceChangeRequestSimpleDto> response = searchService.searchServiceChangeRequest(Map.of("serviceId", serviceItem), Pageable.ofSize(1000), ServiceChangeRequestSimpleDto.class);
 
         ServiceChangeRequestSimpleDto item = new ServiceChangeRequestSimpleDto();

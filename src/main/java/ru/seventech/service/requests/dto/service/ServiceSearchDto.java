@@ -29,7 +29,7 @@ public class ServiceSearchDto implements Uuidable {
 
     private String productNumber;
 
-    private PortalEku publicPortalEKU;
+    private String publicPortalEKU;
 
     private Boolean freezed;
 

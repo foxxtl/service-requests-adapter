@@ -13,6 +13,7 @@ import ru.seventech.service.requests.dto.enums.ReportCatalogType;
 import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
 import ru.seventech.service.requests.dto.service.ServiceReqAddValuesDto;
 import ru.seventech.service.requests.dto.service.ServiceSearchDto;
+import ru.seventech.service.requests.dto.service.fields.PortalEku;
 import ru.seventech.service.requests.service.request.ServiceChangeRequestService;
 import ru.seventech.service.requests.service.request.ServiceResearchService;
 
@@ -67,7 +68,7 @@ public class ReportService extends ReportUtilService {
 
             row.createCell(cellIndex++).setCellValue(getStringValue(service.getProductName()));
             row.createCell(cellIndex++).setCellValue(getStringValue(service.getProductNumber()));
-            row.createCell(cellIndex++).setCellValue(getStringValue(service.getPublicPortalEKU().getValue()));
+            row.createCell(cellIndex++).setCellValue(getStringValue(PortalEku.valueFromId(service.getPublicPortalEKU())));
             row.createCell(cellIndex++).setCellValue(getStringValue(service.getOrgCaption()));
 
             ServiceChangeRequestSimpleDto serviceChangeRequest = Objects.nonNull(service.getServiceChangeRequest()) ? service.getServiceChangeRequest() : new ServiceChangeRequestDto();
