@@ -9,6 +9,7 @@ public enum CatalogNames {
 
     SERVICE("service"),
     USER_PROFILE("user_profile"),
+    PROVIDER_ARM_SETTINGS("user_profile"),
     NOTICE_TEMPLATE("notice_template"),
     SERVICE_CHANGE_REQUEST("service_change_request"),
     SERVICE_ACTION_LOG("service_actions_log"),

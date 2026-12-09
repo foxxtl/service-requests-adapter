@@ -57,7 +57,7 @@ public class NoticeRequestService extends BaseService {
 
     public void notice(NoticeRequestDto noticeRequestDto) {
         List<String> sendErrorsArray = new ArrayList<>();
-        List<ServiceSearchDto> serviceList = searchService.searchServices(Map.of("uuid_in", noticeRequestDto.getServiceUuids()));
+        List<ServiceSearchDto> serviceList = getServiceByUuid( noticeRequestDto.getServiceUuids());
         List<UserProfileDto> userProfileList = searchUserProfileList(serviceList);
 
         // связываем список контактных лиц с организацией-провайдером
@@ -100,12 +100,16 @@ public class NoticeRequestService extends BaseService {
         notificationService.sendEmail(getContactCenterEmail(), "armProviderActualizationNoticeReport", null, Map.of("sendErrorsArray", sendErrorsArray));
     }
 
+    private List<ServiceSearchDto> getServiceByUuid(List<UUID> serviceUuids) {
+        return searchService.searchServices(Map.of("uuid_in", serviceUuids), null, ServiceSearchDto.class).getContent();
+    }
+
     /**
      * Метод актуализации данных об услуге.
      */
     public void recActualize(NoticeRequestDto noticeRequestDto) {
         List<String> noticeArray = new ArrayList<>();
-        List<ServiceSearchDto> serviceList = searchService.searchServices(Map.of("uuid_in", noticeRequestDto.getServiceUuids()));
+        List<ServiceSearchDto> serviceList = getServiceByUuid( noticeRequestDto.getServiceUuids());
 
         for (ServiceSearchDto serviceDto : serviceList) {
             String actionText = ACTUALIZE_ACTION.formatted(noticeRequestDto.getNoticeText(), getDisplayName(), serviceDto.getUuid());
@@ -149,7 +153,7 @@ public class NoticeRequestService extends BaseService {
         andBlock.put("or", List.of(orCondition));
         filter.put("and", andBlock);
 
-        return searchService.searchUserProfile(filter);
+        return searchService.searchUserProfile(filter, null, UserProfileDto.class).getContent();
     }
 
     /**

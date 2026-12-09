@@ -71,7 +71,7 @@ public class ServiceChangeRequestService extends BaseService {
             return cacheResult;
         }
 
-        PageResponse<ServiceChangeRequestSimpleDto> result = searchService.searchServiceChangeRequestSimpleDto(filter, pageable);
+        PageResponse<ServiceChangeRequestSimpleDto> result = searchService.searchServiceChangeRequest(filter, pageable, ServiceChangeRequestSimpleDto.class);
         sortResult(result.getContent(), pageable);
         serviceSearchCache.put(cacheKey, result);
         return result;
@@ -86,11 +86,11 @@ public class ServiceChangeRequestService extends BaseService {
             return cacheResult;
         }
 
-        ServiceChangeRequestDto serviceChangeReqDto = searchService.getProviderItem(uuid);
+        ServiceChangeRequestDto serviceChangeReqDto = searchService.getServiceChangeRequestItem(uuid, ServiceChangeRequestDto.class);
         if (requiredUserOrgFilter() && !Objects.equals(serviceChangeReqDto.getServiceId().getOrgId().getUuid(), getUserOrgId())) {
             throw new AccessDeniedException("Запрашиваемая запись не принадлежит организации");
         }
-        ServiceDto result = searchService.getServiceItem(serviceChangeReqDto.getServiceId().getUuid());
+        ServiceDto result = searchService.getServiceItem(serviceChangeReqDto.getServiceId().getUuid(), ServiceDto.class);
         filterChanges(serviceChangeReqDto.getServiceChanges());
         result.setServiceChangeRequest(serviceChangeReqDto);
         serviceItemCache.put(uuid, result);
@@ -115,9 +115,9 @@ public class ServiceChangeRequestService extends BaseService {
     }
 
     private ServiceChangeRequestSimpleDto createDto(UUID serviceUuid) {
-        ServiceDto serviceItem = searchService.getServiceItem(serviceUuid);
-        CatalogItemDTO statusDto = searchService.searchServiceRequestStatuses(Map.of("code", "new")).get(0);
-        PageResponse<ServiceChangeRequestSimpleDto> response = searchService.searchServiceChangeRequestSimpleDto(Map.of("serviceId", serviceItem), Pageable.ofSize(1000));
+        ServiceSearchDto serviceItem = searchService.getServiceItem(serviceUuid, ServiceSearchDto.class);
+        CatalogItemDTO statusDto = searchService.searchServiceChangeRequest(Map.of("code", "new"), null, CatalogItemDTO.class).getContent().get(0);
+        PageResponse<ServiceChangeRequestSimpleDto> response = searchService.searchServiceChangeRequest(Map.of("serviceId", serviceItem), Pageable.ofSize(1000), ServiceChangeRequestSimpleDto.class);
 
         ServiceChangeRequestSimpleDto item = new ServiceChangeRequestSimpleDto();
         item.setRequestNumber("%s-%s".formatted(serviceItem.getProductNumber(), response.getTotalElements() + 1));

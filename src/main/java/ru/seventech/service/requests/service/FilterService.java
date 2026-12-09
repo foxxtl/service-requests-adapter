@@ -36,11 +36,11 @@ public class FilterService {
 
         HashMap<String, Object> serviceFilter = new HashMap<>();
         serviceFilter.put("publicPortalEKU_in", List.of(PortalEku.EDIT.getId(), PortalEku.READY.getId(), PortalEku.PUBLISH.getId()));
-        PageResponse<ServiceSearchDto> firstGroup = searchService.searchServices(serviceFilter, pageable);
+        PageResponse<ServiceSearchDto> firstGroup = searchService.searchServices(serviceFilter, pageable, ServiceSearchDto.class);
 
         HashMap<String, Object> serviceChangeReqFilter = new HashMap<>();
         serviceChangeReqFilter.put("serviceId.publicPortalEKU", PortalEku.REMOVE.getId());
-        PageResponse<ServiceChangeRequestSimpleDto> secondGroup = searchService.searchServiceChangeRequestSimpleDto(serviceChangeReqFilter, pageable);
+        PageResponse<ServiceChangeRequestSimpleDto> secondGroup = searchService.searchServiceChangeRequest(serviceChangeReqFilter, pageable, ServiceChangeRequestSimpleDto.class);
 
         List<OrgDto> firstGroupOrgs = firstGroup.getContent().stream()
                 .map(ServiceSearchDto::getOrgId)
