@@ -10,7 +10,6 @@ import ru.seventech.service.requests.dto.OrgDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
 import ru.seventech.service.requests.dto.annotation.NotFetch;
 import ru.seventech.service.requests.dto.annotation.Uuidable;
-import ru.seventech.service.requests.dto.service.fields.PortalEku;
 
 import java.time.LocalDate;
 import java.util.Objects;
