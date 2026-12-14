@@ -3,8 +3,8 @@ package ru.seventech.service.requests.service.request;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import lombok.extern.slf4j.Slf4j;
-
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
@@ -13,6 +13,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.RestTemplate;
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
 import ru.seventech.service.requests.dto.ItemSearchRequestDto;
+import ru.seventech.service.requests.dto.ServiceActionLogDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
 import ru.seventech.service.requests.dto.cache.SearchServiceCacheKey;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
@@ -46,6 +47,8 @@ public class ServiceResearchService extends BaseService {
     private final Cache<SearchServiceCacheKey, PageResponse<ServiceSearchDto>> serviceSearchCache;
     private final Cache<UUID, ServiceDto> serviceItemCache;
 
+    private final PageRequest MAX_PAGE_SIZE = PageRequest.ofSize(1000);
+
     public ServiceResearchService(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService,
                                   @Value("${cache.search.time-to-live}") Duration timeToLive,
                                   @Value("${cache.search.capacity}") int capacity) {
@@ -61,18 +64,15 @@ public class ServiceResearchService extends BaseService {
 //            return cacheResult;
 //        }
 
-        ServiceDto response = searchService.getServiceItem(uuid, ServiceDto.class);
+        ServiceDto response = searchService.getServiceItem(uuid, ServiceDto.class, 1, 2);
         if (requiredUserOrgFilter() && !Objects.equals(response.getOrgUuid(), getUserOrgId())) {
             throw new AccessDeniedException("Запрашиваемая запись не принадлежит организации");
         }
 
-        List<ServiceReqAddValuesDto> serviceReqAddValues = searchService.searchServiceReqAddValues(Map.of("serviceId", response.getUuid()));
-        if (!CollectionUtils.isEmpty(serviceReqAddValues)) {
-            response.setServiceReqAddValues(serviceReqAddValues.get(0));
-        }
+        mapServiceActionLog(uuid, response);
+        mapReqAddValues(List.of(response), null);
+        mapServiceChangeRequest( response);
 
-        ServiceChangeRequestDto serviceChangeRequestList = searchServiceChangeRequestItems(response.getUuid());
-        response.setServiceChangeRequest(serviceChangeRequestList);
         serviceItemCache.put(uuid, response);
         return response;
     }
@@ -93,7 +93,7 @@ public class ServiceResearchService extends BaseService {
         boolean hasAnyFilter = hasServiceFilter || hasReqAddValuesFilter || hasChangeRequestFilter;
 
         if (hasReqAddValuesFilter) {
-            reqAddValuesList = searchService.searchServiceReqAddValues(requestDto.getReqAddValuesFilter());
+            reqAddValuesList = searchService.searchServiceReqAddValues(requestDto.getReqAddValuesFilter(), MAX_PAGE_SIZE, 1, 1).getContent();
 
             if (CollectionUtils.isEmpty(reqAddValuesList)) {
                 saveToCache(requestDto, serviceList, pageable);
@@ -102,7 +102,7 @@ public class ServiceResearchService extends BaseService {
             serviceIdList = reqAddValuesList.stream().map(ServiceReqAddValuesDto::getServiceUuid).collect(Collectors.toSet());
         }
 
-        Map<UUID, ServiceChangeRequestSimpleDto> serviceChangeRequestMap = searchServiceChangeRequest(requestDto.getChangeRequestFilter(), serviceIdList);
+        Map<UUID, ServiceChangeRequestSimpleDto> serviceChangeRequestMap = searchServiceChangeRequestSimpleDto(requestDto.getChangeRequestFilter(), serviceIdList);
 
         // Если передан hasChangeRequestFilter, используем результат запроса для фильтрации выборки
         if (hasChangeRequestFilter) {
@@ -119,7 +119,7 @@ public class ServiceResearchService extends BaseService {
         }
 
         Map<String, Object> serviceFilter = getServiceFilter(requestDto.getServiceFilter(), hasAnyFilter, serviceIdList);
-        serviceList = searchService.searchServices(serviceFilter, pageable, ServiceSearchDto.class);
+        serviceList = searchService.searchServices(serviceFilter, pageable, ServiceSearchDto.class, 1, 0);
 
         if (CollectionUtils.isEmpty(serviceList.getContent())) {
             saveToCache(requestDto, serviceList, pageable);
@@ -127,25 +127,15 @@ public class ServiceResearchService extends BaseService {
         }
         sortResult(serviceList.getContent(), pageable);
         mapReqAddValues(serviceList.getContent(), reqAddValuesList);
-        mapProviderField(serviceList.getContent(), serviceChangeRequestMap);
+        serviceList.getContent().forEach(service -> service.setServiceChangeRequest(serviceChangeRequestMap.get(service.getUuid())));
         saveToCache(requestDto, serviceList, pageable);
         return serviceList;
     }
 
-    //
-    private ServiceChangeRequestDto searchServiceChangeRequestItems(UUID serviceId) {
-        Map<String, Object> filter = Map.of("serviceId_in", serviceId);
-        // Много записей, которые могут принадлежать одной услуге
-        List<ServiceChangeRequestDto> serviceChangeRequestList = searchService.searchServiceChangeRequest(filter, null, ServiceChangeRequestDto.class).getContent();
-        Map<UUID, ServiceChangeRequestDto> coll = coll(serviceChangeRequestList);
-
-        return coll.get(serviceId);
-    }
-
-    private Map<UUID, ServiceChangeRequestSimpleDto> searchServiceChangeRequest(Map<String, Object> changeRequestFilter, Set<UUID> serviceIdList) {
+    private Map<UUID, ServiceChangeRequestSimpleDto> searchServiceChangeRequestSimpleDto(Map<String, Object> changeRequestFilter, Set<UUID> serviceIdList) {
         Map<String, Object> filter = getChangeRequestFilter(changeRequestFilter, serviceIdList);
         // Много записей, которые могут принадлежать одной услуге
-        List<ServiceChangeRequestSimpleDto> serviceChangeRequestList = searchService.searchServiceChangeRequest(filter, null, ServiceChangeRequestSimpleDto.class).getContent();
+        List<ServiceChangeRequestSimpleDto> serviceChangeRequestList = searchService.searchServiceChangeRequest(filter, null, ServiceChangeRequestSimpleDto.class, 1, 0).getContent();
 
         Map<UUID, ServiceChangeRequestSimpleDto> collect = coll(serviceChangeRequestList);
         serviceChangeRequestList.forEach(serviceChangeRequest -> serviceChangeRequest.setServiceId(null));
@@ -153,7 +143,7 @@ public class ServiceResearchService extends BaseService {
     }
 
     /**
-     * Метод отбирает самый свежий запрос по каждой услуге.
+     * Из всех найденных запросов по услугам, метод отбирает самый свежий запрос по каждой услуге.
      */
     private <T extends ServiceChangeRequestSimpleDto> Map<UUID, T> coll(List<T> serviceChangeRequestList) {
         Comparator<ServiceChangeRequestSimpleDto> dateComparator = Comparator.comparing(
@@ -201,17 +191,24 @@ public class ServiceResearchService extends BaseService {
         if (!CollectionUtils.isEmpty(serviceList)) {
             List<UUID> serviceIds = serviceList.stream().map(ServiceSearchDto::getUuid).toList();
             if (CollectionUtils.isEmpty(reqAddValuesList)) {
-                reqAddValuesList = searchService.searchServiceReqAddValues(Map.of("serviceId_in", serviceIds));
+                reqAddValuesList = searchService.searchServiceReqAddValues(Map.of("serviceId_in", serviceIds), Pageable.ofSize(1), 1, 0).getContent();
             }
             Map<UUID, ServiceReqAddValuesDto> providerMap = reqAddValuesList.stream().collect(Collectors.toMap(ServiceReqAddValuesDto::getServiceUuid, item -> item));
             serviceList.forEach(service -> service.setServiceReqAddValues(providerMap.get(service.getUuid())));
         }
     }
 
-    private void mapProviderField(List<ServiceSearchDto> serviceList, Map<UUID, ServiceChangeRequestSimpleDto> serviceChangeRequestMap) {
-        serviceList.forEach(service ->
-                service.setServiceChangeRequest(serviceChangeRequestMap.get(service.getUuid()))
-        );
+    private void mapServiceChangeRequest(ServiceDto serviceDto) {
+        // Много записей, которые могут принадлежать одной услуге
+        List<ServiceChangeRequestDto> serviceChangeRequestList = searchService.searchServiceChangeRequest(Map.of("serviceId_in", serviceDto.getUuid()), MAX_PAGE_SIZE, ServiceChangeRequestDto.class, 1, 2).getContent();
+        Map<UUID, ServiceChangeRequestDto> changeReqMap = coll(serviceChangeRequestList);
+        serviceDto.setServiceChangeRequest(changeReqMap.get(serviceDto.getUuid()));
+    }
+
+    private void mapServiceActionLog(UUID serviceId, ServiceDto serviceDto) {
+        List<ServiceActionLogDto> serviceActionLog = searchService.searchServiceActionLog(Map.of("serviceId", serviceId),
+                MAX_PAGE_SIZE, 0, 0).getContent();
+        serviceDto.setServiceActionsLog(serviceActionLog);
     }
 
     private void sortResult(List<ServiceSearchDto> serviceList, Pageable pageable) {

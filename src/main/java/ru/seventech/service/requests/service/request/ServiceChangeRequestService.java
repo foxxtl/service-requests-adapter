@@ -3,9 +3,7 @@ package ru.seventech.service.requests.service.request;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import lombok.extern.slf4j.Slf4j;
-
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
@@ -71,7 +69,7 @@ public class ServiceChangeRequestService extends BaseService {
             return cacheResult;
         }
 
-        PageResponse<ServiceChangeRequestSimpleDto> result = searchService.searchServiceChangeRequest(filter, pageable, ServiceChangeRequestSimpleDto.class);
+        PageResponse<ServiceChangeRequestSimpleDto> result = searchService.searchServiceChangeRequest(filter, pageable, ServiceChangeRequestSimpleDto.class, 1, 0);
         sortResult(result.getContent(), pageable);
         serviceSearchCache.put(cacheKey, result);
         return result;
@@ -86,11 +84,12 @@ public class ServiceChangeRequestService extends BaseService {
             return cacheResult;
         }
 
-        ServiceChangeRequestDto serviceChangeReqDto = searchService.getServiceChangeRequestItem(uuid, ServiceChangeRequestDto.class);
+        ServiceChangeRequestDto serviceChangeReqDto = searchService.getServiceChangeRequestItem(uuid, ServiceChangeRequestDto.class,2,2);
         if (requiredUserOrgFilter() && !Objects.equals(serviceChangeReqDto.getServiceId().getOrgId().getUuid(), getUserOrgId())) {
             throw new AccessDeniedException("Запрашиваемая запись не принадлежит организации");
         }
-        ServiceDto result = searchService.getServiceItem(serviceChangeReqDto.getServiceId().getUuid(), ServiceDto.class);
+
+        ServiceDto result = searchService.getServiceItem(serviceChangeReqDto.getServiceId().getUuid(), ServiceDto.class, 2, 2);
         filterChanges(serviceChangeReqDto.getServiceChanges());
         result.setServiceChangeRequest(serviceChangeReqDto);
         serviceItemCache.put(uuid, result);
@@ -113,9 +112,10 @@ public class ServiceChangeRequestService extends BaseService {
     }
 
     private ServiceChangeRequestSimpleDto createDto(UUID serviceUuid) {
-        ServiceSearchDto serviceItem = searchService.getServiceItem(serviceUuid, ServiceSearchDto.class);
-        CatalogItemDTO statusDto = searchService.searchServiceReqStatuses(Map.of("code", "new"), null, CatalogItemDTO.class).getContent().get(0);
-        PageResponse<ServiceChangeRequestSimpleDto> response = searchService.searchServiceChangeRequest(Map.of("serviceId", serviceItem), Pageable.ofSize(1000), ServiceChangeRequestSimpleDto.class);
+        ServiceSearchDto serviceItem = searchService.getServiceItem(serviceUuid, ServiceSearchDto.class, 0, 0);
+        CatalogItemDTO statusDto = searchService.searchServiceReqStatuses(Map.of("code", "new"), null,0,0).getContent().get(0);
+        PageResponse<ServiceChangeRequestSimpleDto> response = searchService.searchServiceChangeRequest(
+                Map.of("serviceId", serviceItem), Pageable.ofSize(1000), ServiceChangeRequestSimpleDto.class, 1, 0);
 
         ServiceChangeRequestSimpleDto item = new ServiceChangeRequestSimpleDto();
         item.setRequestNumber("%s-%s".formatted(serviceItem.getProductNumber(), response.getTotalElements() + 1));

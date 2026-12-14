@@ -32,6 +32,7 @@ public class ServiceSearchDto implements Uuidable {
 
     private Boolean freezed;
 
+    // ссылка
     private OrgDto orgId;
 
     public ServiceSearchDto(UUID uuid) {

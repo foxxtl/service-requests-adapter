@@ -4,14 +4,13 @@ import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import ru.seventech.service.requests.dto.ServiceChangeRequestDto;
+import ru.seventech.service.requests.dto.ServiceChangeRequestFilterDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
 import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
@@ -23,7 +22,7 @@ import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(value = "/api/v1/service_change_request")
+@RequestMapping(value = "/api/v1/service-change-request")
 //@PreAuthorize("@baseSecurityHelper.getCurrentUserOnline().hasAnyRole({'service_reg_admin','service_reg_chief_admin','service_req_provider'})")
 public class ServiceChangeRequestController {
 
@@ -32,7 +31,7 @@ public class ServiceChangeRequestController {
     //TODO: лишние атрибуты ответа orgProviderId, sendToRecDate
     @PostMapping("/search")
     @Operation(summary = "Получение перечня запросов Провайдера, доступных пользователю")
-    public PageResponse<ServiceChangeRequestSimpleDto> search(@RequestBody ServiceChangeRequestDto requestDTO,
+    public PageResponse<ServiceChangeRequestSimpleDto> search(@RequestBody ServiceChangeRequestFilterDto requestDTO,
                                                               @ParameterObject Pageable pageable) {
         return serviceChangeRequestService.search(requestDTO.getChangeRequestFilter(), pageable);
     }

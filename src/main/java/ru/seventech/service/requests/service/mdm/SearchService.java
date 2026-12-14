@@ -8,7 +8,10 @@ import org.springframework.util.CollectionUtils;
 import ru.seventech.basetemplate.error.NotFoundException;
 import ru.seventech.service.requests.dto.NoticeTemplate;
 import ru.seventech.service.requests.dto.ProviderArmSettingsDto;
+import ru.seventech.service.requests.dto.ServiceActionLogDto;
+import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.enums.CatalogNames;
+import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceReqAddValuesDto;
 
@@ -25,44 +28,47 @@ public class SearchService {
 
     private final MdmApiService mdmApiService;
 
-    public <T> PageResponse<T> searchServices(Map<String, Object> filter, Pageable pageable, Class<T> responseType) {
-        return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE.getOrigin(), filter, pageable, responseType, 2, 2);
+    public <T> PageResponse<T> searchServices(Map<String, Object> filter, Pageable pageable, Class<T> responseType, int deepRefs, int deepDetails) {
+        return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE.getOrigin(), filter, pageable, responseType, deepRefs, deepDetails);
     }
 
-    public <T> T getServiceItem(UUID uuid, Class<T> responseType) {
-        return mdmApiService.getCatalogItem(CatalogNames.SERVICE.getOrigin(), uuid, responseType, 1, 1);
+    public <T> T getServiceItem(UUID uuid, Class<T> responseType, int deepRefs, int deepDetails) {
+        return mdmApiService.getCatalogItem(CatalogNames.SERVICE.getOrigin(), uuid, responseType, deepRefs, deepDetails);
     }
 
-    public <T> PageResponse<T> searchServiceChangeRequest(Map<String, Object> filter, Pageable pageable, Class<T> responseType) {
-        return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), filter, pageable, responseType, 2, 2);
+    public <T> PageResponse<T> searchServiceChangeRequest(Map<String, Object> filter, Pageable pageable, Class<T> responseType, int deepRefs, int deepDetails) {
+        return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), filter, pageable, responseType, deepRefs, deepDetails);
     }
 
-    public <T> PageResponse<T> searchServiceReqStatuses(Map<String, Object> filter, Pageable pageable, Class<T> responseType) {
-        return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE_REQUEST_STATUSES.getOrigin(), filter, pageable, responseType, 2, 2);
+    public <T> T getServiceChangeRequestItem(UUID uuid, Class<T> responseType, int deepRefs, int deepDetails) {
+        return mdmApiService.getCatalogItem(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), uuid, responseType, deepRefs, deepDetails);
     }
 
-    public <T> T getServiceChangeRequestItem(UUID uuid, Class<T> responseType) {
-        return mdmApiService.getCatalogItem(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), uuid, responseType, 2, 2
-        );
+    public PageResponse<CatalogItemDTO> searchServiceReqStatuses(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
+        return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE_REQUEST_STATUSES.getOrigin(), filter, pageable, CatalogItemDTO.class, deepRefs, deepDetails);
     }
 
-    public <T> PageResponse<T> searchUserProfile(Map<String, Object> filter, Pageable pageable, Class<T> responseType) {
-        return mdmApiService.searchPageCatalogItems(CatalogNames.USER_PROFILE.getOrigin(), filter, pageable, responseType, 2, 2);
+    public PageResponse<UserProfileDto> searchUserProfile(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
+        return mdmApiService.searchPageCatalogItems(CatalogNames.USER_PROFILE.getOrigin(), filter, pageable, UserProfileDto.class, deepRefs, deepDetails);
     }
 
-    //TODO: чтобы не тянуть лишние поля, ref deep не хардкодом задавать.
-    public List<ProviderArmSettingsDto> searchProviderArmSettings(Map<String, Object> filter) {
-        return mdmApiService.searchCatalogItems(CatalogNames.PROVIDER_ARM_SETTINGS.getOrigin(), filter, ProviderArmSettingsDto.class, 1, 1);
+    public PageResponse<ServiceActionLogDto> searchServiceActionLog(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
+        return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE_ACTION_LOG.getOrigin(), filter, pageable, ServiceActionLogDto.class, deepRefs, deepDetails);
     }
 
-    public List<ServiceReqAddValuesDto> searchServiceReqAddValues(Map<String, Object> filter) {
-        return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_REQ_ADD_VALUES.getOrigin(), filter, ServiceReqAddValuesDto.class, 1, 0);
+    public PageResponse<ServiceReqAddValuesDto> searchServiceReqAddValues(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
+        return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE_REQ_ADD_VALUES.getOrigin(), filter, pageable, ServiceReqAddValuesDto.class, deepRefs, deepDetails);
     }
 
+    public ProviderArmSettingsDto searchProviderArmSetting(Map<String, Object> filter) {
+        List<ProviderArmSettingsDto> setting = mdmApiService.searchPageCatalogItems(CatalogNames.PROVIDER_ARM_SETTINGS.getOrigin(),
+                filter, Pageable.ofSize(1), ProviderArmSettingsDto.class, 0, 0).getContent();
+        return getFirstOrThrowEx(setting, () -> new NotFoundException("В справочнике provider_arm_settings не найдена настройка по фильтру: ", filter.toString()));
+    }
 
     public NoticeTemplate searchNoticeTemplate(String name) {
-        List<NoticeTemplate> template = mdmApiService.searchCatalogItems(CatalogNames.NOTICE_TEMPLATE.getOrigin(),
-                Map.of("name", name), NoticeTemplate.class, 0, 0);
+        List<NoticeTemplate> template = mdmApiService.searchPageCatalogItems(CatalogNames.NOTICE_TEMPLATE.getOrigin(),
+                Map.of("name", name), Pageable.ofSize(1), NoticeTemplate.class, 0, 0).getContent();
         return getFirstOrThrowEx(template, () -> new NotFoundException("В справочнике notice_template не найден шаблон для отправки email уведомления. name: ", name));
     }
 

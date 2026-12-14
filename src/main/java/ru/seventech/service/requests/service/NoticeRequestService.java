@@ -3,6 +3,7 @@ package ru.seventech.service.requests.service;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.RestTemplate;
@@ -101,7 +102,7 @@ public class NoticeRequestService extends BaseService {
     }
 
     private List<ServiceSearchDto> getServiceByUuid(List<UUID> serviceUuids) {
-        return searchService.searchServices(Map.of("uuid_in", serviceUuids), null, ServiceSearchDto.class).getContent();
+        return searchService.searchServices(Map.of("uuid_in", serviceUuids), null, ServiceSearchDto.class, 1, 0).getContent();
     }
 
     /**
@@ -153,7 +154,7 @@ public class NoticeRequestService extends BaseService {
         andBlock.put("or", List.of(orCondition));
         filter.put("and", andBlock);
 
-        return searchService.searchUserProfile(filter, null, UserProfileDto.class).getContent();
+        return searchService.searchUserProfile(filter, null, 1,0).getContent();
     }
 
     /**
@@ -175,7 +176,7 @@ public class NoticeRequestService extends BaseService {
     }
 
     private void createOrUpdateServiceReqAddValues(UUID serviceUuid, Consumer<ServiceReqAddValuesDto> mapper) {
-        List<ServiceReqAddValuesDto> serviceReqAdd = searchService.searchServiceReqAddValues(Map.of("serviceId", serviceUuid));
+        List<ServiceReqAddValuesDto> serviceReqAdd = searchService.searchServiceReqAddValues(Map.of("serviceId", serviceUuid), Pageable.ofSize(1), 0, 0).getContent();
 
         if (CollectionUtils.isEmpty(serviceReqAdd)) {
             ServiceReqAddValuesDto newItem = new ServiceReqAddValuesDto(serviceUuid);
@@ -189,8 +190,7 @@ public class NoticeRequestService extends BaseService {
     }
 
     private String getContactCenterEmail() {
-        List<ProviderArmSettingsDto> providerArmSetting = searchService.searchProviderArmSettings(Map.of("code", "contact_center_email"));
-        return providerArmSetting.get(0).getValue();
+        return searchService.searchProviderArmSetting(Map.of("code", "contact_center_email")).getValue();
     }
 
     private Map<String, Object> getErrorNoticePlaceholders(ServiceSearchDto serviceDto, String email) {

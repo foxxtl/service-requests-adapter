@@ -12,7 +12,7 @@ import java.util.Map;
 @Getter
 @Setter
 @EqualsAndHashCode(callSuper = false)
-public class ItemSearchRequestDto extends ServiceChangeRequestDto {
+public class ItemSearchRequestDto extends ServiceChangeRequestFilterDto {
 
     @JsonSetter(nulls = Nulls.SKIP)
     @Schema(description = "Набор фильтров для справочника service")
