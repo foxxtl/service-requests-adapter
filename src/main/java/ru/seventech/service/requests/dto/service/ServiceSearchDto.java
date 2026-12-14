@@ -2,6 +2,7 @@ package ru.seventech.service.requests.dto.service;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,6 +24,9 @@ import java.util.UUID;
 public class ServiceSearchDto implements Uuidable {
 
     private UUID uuid;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "version")
+    private int version;
 
     private String productName;
 

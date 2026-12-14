@@ -115,7 +115,7 @@ public class ServiceChangeRequestService extends BaseService {
         ServiceSearchDto serviceItem = searchService.getServiceItem(serviceUuid, ServiceSearchDto.class, 0, 0);
         CatalogItemDTO statusDto = searchService.searchServiceReqStatuses(Map.of("code", "new"), null,0,0).getContent().get(0);
         PageResponse<ServiceChangeRequestSimpleDto> response = searchService.searchServiceChangeRequest(
-                Map.of("serviceId", serviceItem), Pageable.ofSize(1000), ServiceChangeRequestSimpleDto.class, 1, 0);
+                Map.of("serviceId", serviceItem), Pageable.ofSize(1), ServiceChangeRequestSimpleDto.class, 0, 0);
 
         ServiceChangeRequestSimpleDto item = new ServiceChangeRequestSimpleDto();
         item.setRequestNumber("%s-%s".formatted(serviceItem.getProductNumber(), response.getTotalElements() + 1));
@@ -123,7 +123,7 @@ public class ServiceChangeRequestService extends BaseService {
         item.setServiceId(new ServiceSearchDto(serviceUuid));
         item.setCurrentStatusId(new ServiceRequestStatusDto(statusDto.getUuid()));
         item.setCurrentStatusDate(LocalDate.now());
-        item.setStartVersion(1);
+        item.setStartVersion(serviceItem.getVersion());
         return item;
     }
 
