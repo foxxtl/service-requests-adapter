@@ -85,12 +85,12 @@ public class ServiceChangeRequestService extends BaseService {
         }
 
         ServiceChangeRequestDto serviceChangeReqDto = searchService.getServiceChangeRequestItem(uuid, ServiceChangeRequestDto.class,2,2);
-        if (requiredUserOrgFilter() && !Objects.equals(serviceChangeReqDto.getServiceId().getOrgId().getUuid(), getUserOrgId())) {
+        if (requiredUserOrgFilter() && !Objects.equals(serviceChangeReqDto.getServiceId().getOrgUuid(), getUserOrgId())) {
             throw new AccessDeniedException("Запрашиваемая запись не принадлежит организации");
         }
-
-        ServiceDto result = searchService.getServiceItem(serviceChangeReqDto.getServiceId().getUuid(), ServiceDto.class, 2, 2);
         filterChanges(serviceChangeReqDto.getServiceChanges());
+
+        ServiceDto result = searchService.getServiceItem(serviceChangeReqDto.getServiceUuid(), ServiceDto.class, 1, 2);
         result.setServiceChangeRequest(serviceChangeReqDto);
         serviceItemCache.put(uuid, result);
         return result;

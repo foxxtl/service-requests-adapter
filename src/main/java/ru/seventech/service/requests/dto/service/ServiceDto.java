@@ -94,13 +94,4 @@ public class ServiceDto extends ServiceSearchDto {
     private List<CostServiceDescEKU> costServiceDescEKU;
     private List<ContactsOrgEkuDto> contactsOrgEKU = new ArrayList<>();
 
-    @NotFetch
-    @JsonIgnore
-    public List<String> getContactEmails() {
-        return contactsOrgEKU.stream()
-                .map(ContactsOrgEkuDto::getEmail)
-                .filter(Objects::nonNull)
-                .toList();
-    }
-
 }
