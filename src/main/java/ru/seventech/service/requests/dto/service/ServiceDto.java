@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.util.CollectionUtils;
 import ru.seventech.service.requests.dto.ServiceActionLogDto;
 import ru.seventech.service.requests.dto.annotation.ComboboxField;
 import ru.seventech.service.requests.dto.annotation.NotFetch;
