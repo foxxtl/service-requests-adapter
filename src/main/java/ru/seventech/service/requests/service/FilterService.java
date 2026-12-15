@@ -50,28 +50,28 @@ public class FilterService {
      *
      * @return - максимум 10 организаций, удовлетворяющих условиям фильтрации
      */
-    public List<OrgDto> findProviders(String caption) {
-        List<OrgDto> firstGroupOrgs = searchOrgInServiceChangeReq(caption);
+    public List<OrgDto> findProviders(String orgCaption) {
+        List<OrgDto> firstGroupOrgs = searchOrgInServiceChangeReq(orgCaption);
 
         if (firstGroupOrgs.size() >= PAGE_SIZE) {
             return firstGroupOrgs.subList(0, PAGE_SIZE);
         }
 
-        List<OrgDto> secondGroupOrgs = searchOrgInService(caption, firstGroupOrgs);
+        List<OrgDto> secondGroupOrgs = searchOrgInService(orgCaption, firstGroupOrgs);
         return Stream.concat(secondGroupOrgs.stream(), firstGroupOrgs.stream()).limit(PAGE_SIZE).toList();
     }
 
     /**
      * Поиск организаций связанных с service_change_request через услугу.
      *
-     * @param caption опциональное поле для фильтрации организации по наименованию.
+     * @param orgCaption опциональное поле для фильтрации организации по наименованию.
      *                Так как mdm не поддерживает фильтрацию через две ссылки, то если caption не пустой, отбираем все записи справочника,
      *                удовлетворяющие минимальному условию, и проводим фильтрацию вручную.
      * @return - список уникальных организаций
      */
-    private List<OrgDto> searchOrgInServiceChangeReq(String caption) {
+    private List<OrgDto> searchOrgInServiceChangeReq(String orgCaption) {
         HashMap<String, Object> serviceChangeReqFilter = buildServiceChangeReqFilter();
-        Pageable pageable = StringUtils.isNotBlank(caption) ? Pageable.ofSize(1000) : PageRequest.ofSize(25);
+        Pageable pageable = StringUtils.isNotBlank(orgCaption) ? Pageable.ofSize(1000) : PageRequest.ofSize(25);
 
         PageResponse<ServiceChangeRequestSimpleDto> response = searchService.searchServiceChangeRequest(
                 serviceChangeReqFilter, pageable, ServiceChangeRequestSimpleDto.class, 2, 0
@@ -89,8 +89,8 @@ public class FilterService {
                         .values()
         );
 
-        if (!CollectionUtils.isEmpty(uniqueOrgs) && StringUtils.isNotBlank(caption)) {
-            String lowerCaseCaption = caption.toLowerCase();
+        if (!CollectionUtils.isEmpty(uniqueOrgs) && StringUtils.isNotBlank(orgCaption)) {
+            String lowerCaseCaption = orgCaption.toLowerCase();
             uniqueOrgs = uniqueOrgs.stream()
                     .filter(org -> org.getDescription().toLowerCase().contains(lowerCaseCaption)
                             || (Objects.nonNull(org.getCaption()) && org.getCaption().toLowerCase().contains(lowerCaseCaption)))
@@ -104,12 +104,12 @@ public class FilterService {
      * Выполняет поиск организаций в справочнике service.
      * Из выборки исключаем записи, ссылающиеся на ранее подобранные организации.
      *
-     * @param caption - опциональное поле для фильтрации организации по наименованию.
+     * @param orgCaption - опциональное поле для фильтрации организации по наименованию.
      * @param orgList - список организаций, найденных через связь со справочником service_change_request.
      * @return - список уникальных организаций
      */
-    private List<OrgDto> searchOrgInService(String caption, List<OrgDto> orgList) {
-        HashMap<String, Object> serviceFilter = buildServiceFilter(caption, orgList);
+    private List<OrgDto> searchOrgInService(String orgCaption, List<OrgDto> orgList) {
+        HashMap<String, Object> serviceFilter = buildServiceFilter(orgCaption, orgList);
         PageResponse<ServiceSearchDto> response = searchService.searchServices(serviceFilter, Pageable.ofSize(25),
                 ServiceSearchDto.class, 1, 0);
 
