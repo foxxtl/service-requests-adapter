@@ -3,8 +3,10 @@ package ru.seventech.service.requests.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import ru.seventech.service.requests.dto.OrgDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
@@ -29,45 +31,125 @@ public class FilterService {
 
     private final SearchService searchService;
 
+    private final int PAGE_SIZE = 10;
+
     /**
-     * Метод объединяет две выборки и возвращает список уникальных организаций.
-     * Выборка первая - все записи справочника service в заданном статусе
-     * Выборка вторая - все записи справочника service_change_request, ссылающиеся на услугу в заданном статусе
+     * Метод получает записи user_profile по набору фильтров
+     *
+     * @return - максимум 10 записей, удовлетворяющих условиям фильтрации
      */
-    public PageResponse<OrgDto> findProviders() {
-        Pageable pageable = Pageable.ofSize(1000);
-
-        HashMap<String, Object> serviceFilter = new HashMap<>();
-        serviceFilter.put("publicPortalEKU_in", List.of(PortalEku.EDIT.getId(), PortalEku.READY.getId(), PortalEku.PUBLISH.getId()));
-        PageResponse<ServiceSearchDto> firstGroup = searchService.searchServices(serviceFilter, pageable, ServiceSearchDto.class, 1, 0);
-
-        HashMap<String, Object> serviceChangeReqFilter = new HashMap<>();
-        serviceChangeReqFilter.put("serviceId.publicPortalEKU", PortalEku.REMOVE.getId());
-        PageResponse<ServiceChangeRequestSimpleDto> secondGroup = searchService.searchServiceChangeRequest(
-                serviceChangeReqFilter, pageable, ServiceChangeRequestSimpleDto.class, 1, 0);
-
-        List<OrgDto> firstGroupOrgs = firstGroup.getContent().stream()
-                .map(ServiceSearchDto::getOrgId)
-                .filter(Objects::nonNull)
-                .toList();
-
-        List<OrgDto> secondGroupOrgs = secondGroup.getContent().stream()
-                .map(it -> it.getServiceId().getOrgId())
-                .filter(Objects::nonNull)
-                .toList();
-
-        List<OrgDto> uniqueOrgs = Stream.concat(firstGroupOrgs.stream(), secondGroupOrgs.stream())
-                .collect(Collectors.collectingAndThen(
-                        Collectors.toMap(OrgDto::getUuid, Function.identity(), (existing, replacement) -> existing),
-                        map -> new ArrayList<>(map.values())
-                ));
-
-        return new PageResponse<>(uniqueOrgs, firstGroup);
+    public List<UserProfileDto> findRecAdmin(String fullName) {
+        Map<String, Object> filter = buildUserFilter(fullName);
+        return searchService.searchUserProfile(filter, Pageable.ofSize(PAGE_SIZE), 0, 0).getContent();
     }
 
-    public PageResponse<UserProfileDto> findRecAdmin(String fullName, Pageable pageable) {
-        Map<String, Object> filter = buildUserFilter(fullName);
-        return searchService.searchUserProfile(filter, pageable, 0, 0);
+    /**
+     * Метод объединяет две выборки и возвращает список уникальных организаций.
+     * Выборка первая - список уникальных организаций, связанных с service_change_request
+     * Выборка вторая - список уникальных организаций, связанных с service
+     *
+     * @return - максимум 10 организаций, удовлетворяющих условиям фильтрации
+     */
+    public List<OrgDto> findProviders(String caption) {
+        List<OrgDto> firstGroupOrgs = searchOrgInServiceChangeReq(caption);
+
+        if (firstGroupOrgs.size() >= PAGE_SIZE) {
+            return firstGroupOrgs.subList(0, PAGE_SIZE);
+        }
+
+        List<OrgDto> secondGroupOrgs = searchOrgInService(caption, firstGroupOrgs);
+        return Stream.concat(secondGroupOrgs.stream(), firstGroupOrgs.stream()).limit(PAGE_SIZE).toList();
+    }
+
+    /**
+     * Поиск организаций связанных с service_change_request через услугу.
+     *
+     * @param caption опциональное поле для фильтрации организации по наименованию.
+     *                Так как mdm не поддерживает фильтрацию через две ссылки, то если caption не пустой, отбираем все записи справочника,
+     *                удовлетворяющие минимальному условию, и проводим фильтрацию вручную.
+     * @return - список уникальных организаций
+     */
+    private List<OrgDto> searchOrgInServiceChangeReq(String caption) {
+        HashMap<String, Object> serviceChangeReqFilter = buildServiceChangeReqFilter();
+        Pageable pageable = StringUtils.isNotBlank(caption) ? Pageable.ofSize(1000) : PageRequest.ofSize(25);
+
+        PageResponse<ServiceChangeRequestSimpleDto> response = searchService.searchServiceChangeRequest(
+                serviceChangeReqFilter, pageable, ServiceChangeRequestSimpleDto.class, 2, 0
+        );
+
+        List<OrgDto> uniqueOrgs = new ArrayList<>(
+                response.getContent().stream()
+                        .map(it -> it.getServiceId().getOrgId())
+                        .collect(Collectors.toMap(
+                                OrgDto::getUuid,
+                                Function.identity(),
+                                (existing, replacement) -> existing,
+                                HashMap::new
+                        ))
+                        .values()
+        );
+
+        if (!CollectionUtils.isEmpty(uniqueOrgs) && StringUtils.isNotBlank(caption)) {
+            String lowerCaseCaption = caption.toLowerCase();
+            uniqueOrgs = uniqueOrgs.stream()
+                    .filter(org -> org.getDescription().toLowerCase().contains(lowerCaseCaption)
+                            || (Objects.nonNull(org.getCaption()) && org.getCaption().toLowerCase().contains(lowerCaseCaption)))
+                    .toList();
+        }
+
+        return uniqueOrgs;
+    }
+
+    /**
+     * Выполняет поиск организаций в справочнике service.
+     * Из выборки исключаем записи, ссылающиеся на ранее подобранные организации.
+     *
+     * @param caption - опциональное поле для фильтрации организации по наименованию.
+     * @param orgList - список организаций, найденных через связь со справочником service_change_request.
+     * @return - список уникальных организаций
+     */
+    private List<OrgDto> searchOrgInService(String caption, List<OrgDto> orgList) {
+        HashMap<String, Object> serviceFilter = buildServiceFilter(caption, orgList);
+        PageResponse<ServiceSearchDto> response = searchService.searchServices(serviceFilter, Pageable.ofSize(25),
+                ServiceSearchDto.class, 1, 0);
+
+        return new ArrayList<>(
+                response.getContent().stream()
+                        .map(ServiceSearchDto::getOrgId)
+                        .collect(Collectors.toMap(
+                                OrgDto::getUuid,
+                                Function.identity(),
+                                (existing, replacement) -> existing,
+                                HashMap::new
+                        ))
+                        .values()
+        );
+    }
+
+
+    private HashMap<String, Object> buildServiceFilter(String caption, List<OrgDto> orgList) {
+        HashMap<String, Object> filter = new HashMap<>();
+        filter.put("publicPortalEKU_in", List.of(PortalEku.EDIT.getId(), PortalEku.READY.getId(), PortalEku.PUBLISH.getId()));
+
+        if (StringUtils.isNotBlank(caption)) {
+            HashMap<String, Object> orFilter = new HashMap<>();
+            orFilter.put("orgId.caption_like_ci", caption);
+            orFilter.put("orgId.description_like_ci", caption);
+            filter.put("and", Map.of("or", orFilter));
+        } else {
+            filter.put("wo_orgId", null);
+        }
+        if (!CollectionUtils.isEmpty(orgList)) {
+            filter.put("wo_orgId_in", orgList.stream().map(OrgDto::getUuid).toList());
+        }
+        return filter;
+    }
+
+    private HashMap<String, Object> buildServiceChangeReqFilter() {
+        HashMap<String, Object> filter = new HashMap<>();
+        filter.put("serviceId.publicPortalEKU", PortalEku.REMOVE.getId());
+        filter.put("serviceId.wo_orgId", null);
+        return filter;
     }
 
     private HashMap<String, Object> buildUserFilter(String fullName) {
