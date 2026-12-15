@@ -4,7 +4,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.util.CollectionUtils;
 import ru.seventech.service.requests.dto.ServiceActionLogDto;
+import ru.seventech.service.requests.dto.annotation.ComboboxField;
 import ru.seventech.service.requests.dto.annotation.NotFetch;
 import ru.seventech.service.requests.dto.service.detail.ClientDocs;
 import ru.seventech.service.requests.dto.service.detail.ContactsOrgEkuDto;
@@ -20,11 +22,12 @@ import java.util.List;
 
 @Getter
 @Setter
-@Schema(description = "DTO справочника service")
 @JsonIgnoreProperties(ignoreUnknown = true)
+@Schema(description = "DTO справочника service")
 public class ServiceDto extends ServiceSearchDto {
 
     private String caption;
+    private String name;
     private String interfaceUrl;
     private String otherInformEKU;
     private String infoVED;
@@ -42,24 +45,11 @@ public class ServiceDto extends ServiceSearchDto {
     private String subsideUID;
     private String idExtService;
 
-    private Integer duration;
-
-    @NotFetch
-    @Schema(description = "Данные по связанной записи service_change_request")
-    private ServiceChangeRequestDto serviceChangeRequest;
-
-    public void setServiceChangeRequest(ServiceChangeRequestDto serviceChangeRequest) {
-        serviceChangeRequest.setServiceId(null);
-        this.serviceChangeRequest = serviceChangeRequest;
-    }
-
-    @NotFetch
-    @Schema(description = "Данные по связанной записи service_actions_log")
-    private List<ServiceActionLogDto> serviceActionsLog = new ArrayList<>();
-
-
     private Boolean myExportServiceEKU;
     private Boolean serviceActivityEKU;
+
+    private Integer duration;
+
 
     // ссылка
     private DirectionVedId directionVedId;
@@ -67,12 +57,16 @@ public class ServiceDto extends ServiceSearchDto {
     // значения из списка
     private String mspEKU;
     private String subsideType;
-    private List<String> branchExpImp;
     private String terrSementEKU;
     private String typeServicePayment;
     private String availabilityRegions;
-    private List<String> clientCategoryEKU;
     private String subsideRecipientsSelection;
+
+    @ComboboxField
+    private List<String> clientCategoryEKU;
+
+    @ComboboxField
+    private List<String> branchExpImp;
 
     // детализации
     private List<EcmDocs> ecmDocs;
@@ -84,4 +78,23 @@ public class ServiceDto extends ServiceSearchDto {
     private List<CostServiceDescEKU> costServiceDescEKU;
     private List<ContactsOrgEkuDto> contactsOrgEKU = new ArrayList<>();
 
+    // связанные записи
+
+    @NotFetch
+    @Schema(description = "Данные по связанной записи service_change_request")
+    private ServiceChangeRequestDto serviceChangeRequest;
+
+    @NotFetch
+    @Schema(description = "Данные по связанной записи service_actions_log")
+    private List<ServiceActionLogDto> serviceActionsLog = new ArrayList<>();
+
+    // кастомный setter, чтобы избежать вложенности
+    public void setServiceChangeRequest(ServiceChangeRequestDto serviceChangeRequest) {
+        if (serviceChangeRequest != null) {
+            serviceChangeRequest.setServiceId(null);
+            this.serviceChangeRequest = serviceChangeRequest;
+        }
+    }
+
 }
+

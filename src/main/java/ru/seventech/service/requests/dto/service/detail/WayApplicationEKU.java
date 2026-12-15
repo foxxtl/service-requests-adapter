@@ -20,9 +20,9 @@ public class WayApplicationEKU implements Uuidable {
     @NoArgsConstructor
     public static class WayApplication implements Uuidable {
         private UUID uuid;
-        private String type;
-        private Integer itemOrder;
+//        private String type;
+//        private Integer itemOrder;
         private String submissionMethod;
-        private String slug;
+//        private String slug;
     }
 }

@@ -21,8 +21,8 @@ public class WayResultEKU implements Uuidable {
     public static class WayDeliveryResult implements Uuidable {
         private UUID uuid;
         private String resultDeliveryMethod;
-        private Integer itemOrder;
-        private String type;
-        private String slug;
+//        private Integer itemOrder;
+//        private String type;
+//        private String slug;
     }
 }

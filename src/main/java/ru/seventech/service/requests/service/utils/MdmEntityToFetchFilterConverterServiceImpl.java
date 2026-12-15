@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.PropertyUtils;
 import org.springframework.stereotype.Service;
+import ru.seventech.service.requests.dto.annotation.ComboboxField;
 import ru.seventech.service.requests.dto.annotation.FetchFieldName;
 import ru.seventech.service.requests.dto.annotation.NotFetch;
 import ru.seventech.service.requests.dto.annotation.Uuidable;
@@ -47,7 +48,9 @@ public class MdmEntityToFetchFilterConverterServiceImpl implements MdmEntityToFe
                 String annotationFieldName = getNameByAnnotation(mdmEntity, fieldName);
                 String resultFieldName = Objects.nonNull(annotationFieldName) ? annotationFieldName : fieldName;
 
-                if (isDetailField(type)) {
+                if (isComboboxField(mdmEntity, fieldName)) {
+                    result.add(resultFieldName);
+                } else if (isDetailField(type)) {
                     if (deepDetails > 0) {
                         Class detailClass = getGenericInfoForField(mdmEntity, fieldName);
                         if (Objects.nonNull(detailClass)) {
@@ -70,6 +73,14 @@ public class MdmEntityToFetchFilterConverterServiceImpl implements MdmEntityToFe
             }
         }
         return result;
+    }
+
+    private boolean isComboboxField(Class clazz, String fieldName) {
+        Field field = getField(clazz, fieldName);
+        if (Objects.nonNull(field)) {
+            return field.isAnnotationPresent(ComboboxField.class);
+        }
+        return false;
     }
 
     private String getNameByAnnotation(Class clazz, String fieldName) {
