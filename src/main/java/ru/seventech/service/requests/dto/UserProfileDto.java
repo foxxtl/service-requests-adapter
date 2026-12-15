@@ -6,7 +6,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.util.CollectionUtils;
 import ru.seventech.service.requests.dto.annotation.NotFetch;
 import ru.seventech.service.requests.dto.annotation.Uuidable;
 
@@ -32,8 +31,8 @@ public class UserProfileDto implements Uuidable {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "lastName")
     private String lastName;
 
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "patronymic")
-    private String patronymic;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "middleName")
+    private String middleName;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "emsRoles")
     private List<EmsRole> emsRoles;
@@ -48,7 +47,7 @@ public class UserProfileDto implements Uuidable {
 
     @NotFetch
     public String getFullName() {
-        return Stream.of(firstName, lastName, patronymic)
+        return Stream.of(firstName, lastName, middleName)
                 .filter(StringUtils::isNotBlank)
                 .collect(Collectors.joining(" "));
     }

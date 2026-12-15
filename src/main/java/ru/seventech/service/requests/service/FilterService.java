@@ -2,10 +2,12 @@ package ru.seventech.service.requests.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ru.seventech.service.requests.dto.OrgDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
+import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceSearchDto;
 import ru.seventech.service.requests.dto.service.fields.PortalEku;
@@ -14,6 +16,7 @@ import ru.seventech.service.requests.service.mdm.SearchService;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -60,5 +63,26 @@ public class FilterService {
                 ));
 
         return new PageResponse<>(uniqueOrgs, firstGroup);
+    }
+
+    public PageResponse<UserProfileDto> findRecAdmin(String fullName, Pageable pageable) {
+        Map<String, Object> filter = buildUserFilter(fullName);
+        return searchService.searchUserProfile(filter, pageable, 0, 0);
+    }
+
+    private HashMap<String, Object> buildUserFilter(String fullName) {
+        HashMap<String, Object> filter = new HashMap<>();
+        filter.put("blocked", false);
+        filter.put("available", true);
+        filter.put("emsRoles.emsRoleCode_in", List.of("service_reg_chief_admin", "service_reg_admin"));
+
+        if (StringUtils.isNotBlank(fullName)) {
+            HashMap<String, Object> orFilter = new HashMap<>();
+            orFilter.put("firstName_like_ci", fullName);
+            orFilter.put("lastName_like_ci", fullName);
+            orFilter.put("middleName_like_ci", fullName);
+            filter.put("and", Map.of("or", orFilter));
+        }
+        return filter;
     }
 }

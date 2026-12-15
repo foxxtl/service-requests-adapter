@@ -144,15 +144,12 @@ public class NoticeRequestService extends BaseService {
         filter.put("blocked", false);
         filter.put("available", true);
         filter.put("emsRoles.emsOrgId_in", orgUuidList);
-//        filter.put("emsRoles.emsRoleCode", "service_reg_provider");
+        filter.put("emsRoles.emsRoleCode", "service_reg_provider");
 
-        Map<String, Object> orCondition = new HashMap<>();
-        orCondition.put("orgId_in", orgUuidList);
-        orCondition.put("orgs.orgId_in", orgUuidList);
-
-        Map<String, Object> andBlock = new HashMap<>();
-        andBlock.put("or", List.of(orCondition));
-        filter.put("and", andBlock);
+        Map<String, Object> orFilter = new HashMap<>();
+        orFilter.put("orgId_in", orgUuidList);
+        orFilter.put("orgs.orgId_in", orgUuidList);
+        filter.put("and", Map.of("or", List.of(orFilter)));
 
         return searchService.searchUserProfile(filter, null, 1,0).getContent();
     }
