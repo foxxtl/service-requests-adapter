@@ -98,7 +98,7 @@ public class NoticeRequestService extends BaseService {
         if (CollectionUtils.isEmpty(sendErrorsArray)) {
             sendErrorsArray.add("Все уведомления отправлены без ошибок.");
         }
-        notificationService.sendEmail(getContactCenterEmail(), "armProviderActualizationNoticeReport", null, Map.of("sendErrorsArray", sendErrorsArray));
+        notificationService.sendEmail(getContactCenterEmail(), "armProviderActualizationNoticeReport", null, Map.of("result", sendErrorsArray));
     }
 
     private List<ServiceSearchDto> getServiceByUuid(List<UUID> serviceUuids) {
