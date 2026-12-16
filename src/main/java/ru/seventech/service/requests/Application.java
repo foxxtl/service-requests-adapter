@@ -4,8 +4,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication(scanBasePackages = {
-        "ru.seventech.service.requests", // Скан вашего текущего сервиса
-        "ru.seventech.basetemplate"       // Скан утилит безопасности, включая BaseSecurityHelper
+        "ru.seventech.service.requests",
+        "ru.seventech.basetemplate"
 })
 public class Application {
 

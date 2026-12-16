@@ -2,7 +2,6 @@ package ru.seventech.service.requests.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -10,7 +9,6 @@ import org.springframework.web.client.RestTemplate;
 import ru.seventech.basetemplate.error.CustomMessageException;
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
 import ru.seventech.service.requests.dto.NoticeRequestDto;
-import ru.seventech.service.requests.dto.ProviderArmSettingsDto;
 import ru.seventech.service.requests.dto.ServiceActionLogDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.enums.CatalogNames;
@@ -58,7 +56,7 @@ public class NoticeRequestService extends BaseService {
 
     public void notice(NoticeRequestDto noticeRequestDto) {
         List<String> sendErrorsArray = new ArrayList<>();
-        List<ServiceSearchDto> serviceList = getServiceByUuid( noticeRequestDto.getServiceUuids());
+        List<ServiceSearchDto> serviceList = getServiceByUuid(noticeRequestDto.getServiceUuids());
         List<UserProfileDto> userProfileList = searchUserProfileList(serviceList);
 
         // связываем список контактных лиц с организацией-провайдером
@@ -110,7 +108,7 @@ public class NoticeRequestService extends BaseService {
      */
     public void recActualize(NoticeRequestDto noticeRequestDto) {
         List<String> noticeArray = new ArrayList<>();
-        List<ServiceSearchDto> serviceList = getServiceByUuid( noticeRequestDto.getServiceUuids());
+        List<ServiceSearchDto> serviceList = getServiceByUuid(noticeRequestDto.getServiceUuids());
 
         for (ServiceSearchDto serviceDto : serviceList) {
             String actionText = ACTUALIZE_ACTION.formatted(noticeRequestDto.getNoticeText(), getDisplayName(), serviceDto.getUuid());
@@ -151,7 +149,7 @@ public class NoticeRequestService extends BaseService {
         orFilter.put("orgs.orgId_in", orgUuidList);
         filter.put("and", Map.of("or", List.of(orFilter)));
 
-        return searchService.searchUserProfile(filter, null, 1,0).getContent();
+        return searchService.searchUserProfile(filter, null, 1, 0).getContent();
     }
 
     /**
@@ -174,7 +172,6 @@ public class NoticeRequestService extends BaseService {
 
     private void createOrUpdateServiceReqAddValues(UUID serviceUuid, Consumer<ServiceReqAddValuesDto> mapper) {
         List<ServiceReqAddValuesDto> serviceReqAdd = searchService.searchServiceReqAddValues(Map.of("serviceId", serviceUuid), Pageable.ofSize(1), 0, 0).getContent();
-
         if (CollectionUtils.isEmpty(serviceReqAdd)) {
             ServiceReqAddValuesDto newItem = new ServiceReqAddValuesDto(serviceUuid);
             mapper.accept(newItem);
