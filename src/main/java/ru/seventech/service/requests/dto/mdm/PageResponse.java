@@ -15,11 +15,4 @@ public class PageResponse<T> implements Serializable {
     private long size;
     private long totalElements;
     private long totalPages;
-
-    public PageResponse(List<T> content, PageResponse<?> pageResponse) {
-        this.content = content;
-        this.number = pageResponse.getNumber();
-        this.size = content.size();
-        this.totalElements = content.size();
-    }
 }

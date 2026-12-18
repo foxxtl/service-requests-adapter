@@ -52,6 +52,9 @@ mdm-adapter:
   catalog-item-url-v2: /api/v2/catalogs/{catalogIdentifier}/items/{uuid}
   catalog-item: /api/v1/catalogs/{catalogIdentifier}/items/{uuid}
   catalog-item-create: /api/v1/catalogs/{catalogIdentifier}/items
+  catalog-item-detail-create: /api/v1/catalogs/{catalogIdentifier}/detail/{detailIdentifier}/{parentUuid}/items
+  catalog-item-detail-update: /api/v1/catalogs/{catalogIdentifier}/detail/{detailIdentifier}/{parentUuid}/items/{uuid}
+  catalog-item-get-detail-items: /api/v2/catalogs/{catalogIdentifier}/detail/{detailIdentifier}/{parentUuid}/items
 
 notify-api-adapter:
   notify-url: api/v2/notify

@@ -9,12 +9,15 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestTemplate;
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
 import ru.seventech.service.requests.dto.OrgDto;
+import ru.seventech.service.requests.dto.SaveChangesDto;
 import ru.seventech.service.requests.dto.ServiceActionLogDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
 import ru.seventech.service.requests.dto.ServiceChangesDto;
+import ru.seventech.service.requests.dto.ServiceLabelMappingDto;
 import ru.seventech.service.requests.dto.ServiceRequestStatusDto;
 import ru.seventech.service.requests.dto.cache.SearchServiceChangeReqCacheKey;
 import ru.seventech.service.requests.dto.enums.CatalogNames;
@@ -26,17 +29,24 @@ import ru.seventech.service.requests.dto.service.ServiceSearchDto;
 import ru.seventech.service.requests.service.BaseService;
 import ru.seventech.service.requests.service.mdm.MdmApiService;
 import ru.seventech.service.requests.service.mdm.SearchService;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -44,14 +54,16 @@ public class ServiceChangeRequestService extends BaseService {
 
     private final SearchService searchService;
     private final MdmApiService mdmApiService;
+    private final ObjectMapper objectMapper;
 
     private final Cache<SearchServiceChangeReqCacheKey, PageResponse<ServiceChangeRequestSimpleDto>> serviceSearchCache;
     private final Cache<UUID, ServiceDto> serviceItemCache;
 
-    public ServiceChangeRequestService(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService, MdmApiService mdmApiService,
+    public ServiceChangeRequestService(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService, MdmApiService mdmApiService, ObjectMapper objectMapper,
                                        @Value("${cache.search.time-to-live}") Duration timeToLive,
                                        @Value("${cache.search.capacity}") int capacity) {
         super(securityHelper, rest);
+        this.objectMapper = objectMapper;
         this.searchService = searchService;
         this.mdmApiService = mdmApiService;
         this.serviceSearchCache = Caffeine.newBuilder().expireAfterWrite(timeToLive).maximumSize(capacity).build();
@@ -79,12 +91,12 @@ public class ServiceChangeRequestService extends BaseService {
      * Метод получения запроса по идентификатору
      */
     public ServiceDto getItem(UUID uuid) {
-        ServiceDto cacheResult = serviceItemCache.getIfPresent(uuid);
-        if (Objects.nonNull(cacheResult)) {
-            return cacheResult;
-        }
+//        ServiceDto cacheResult = serviceItemCache.getIfPresent(uuid);
+//        if (Objects.nonNull(cacheResult)) {
+//            return cacheResult;
+//        }
 
-        ServiceChangeRequestDto serviceChangeReqDto = searchService.getServiceChangeRequestItem(uuid, ServiceChangeRequestDto.class,2,2);
+        ServiceChangeRequestDto serviceChangeReqDto = searchService.getServiceChangeRequestItem(uuid, ServiceChangeRequestDto.class, 2, 2);
         if (requiredUserOrgFilter() && !Objects.equals(serviceChangeReqDto.getServiceId().getOrgUuid(), getUserOrgId())) {
             throw new AccessDeniedException("Запрашиваемая запись не принадлежит организации");
         }
@@ -113,7 +125,7 @@ public class ServiceChangeRequestService extends BaseService {
 
     private ServiceChangeRequestSimpleDto createDto(UUID serviceUuid) {
         ServiceSearchDto serviceItem = searchService.getServiceItem(serviceUuid, ServiceSearchDto.class, 0, 0);
-        CatalogItemDTO statusDto = searchService.searchServiceReqStatuses(Map.of("code", "new"), null,0,0).getContent().get(0);
+        CatalogItemDTO statusDto = searchService.searchServiceReqStatuses(Map.of("code", "new"), null, 0, 0).getContent().get(0);
         PageResponse<ServiceChangeRequestSimpleDto> response = searchService.searchServiceChangeRequest(
                 Map.of("serviceId", serviceItem), Pageable.ofSize(1), ServiceChangeRequestSimpleDto.class, 0, 0);
 
@@ -131,13 +143,19 @@ public class ServiceChangeRequestService extends BaseService {
      * В serviceChanges оставляем только информацию о последнем изменении
      */
     private void filterChanges(List<ServiceChangesDto> serviceChanges) {
-        Set<String> seenCodes = new HashSet<>();
+        serviceChanges.forEach(it -> {
+            if (!it.getServiceLabelMappingId().isSimpleType()) {
+                it.setOldValue(null);
+                it.setNewValue(null);
+            }
+        });
 
-        serviceChanges.sort(Comparator.comparing(
-                ServiceChangesDto::getCreationDate,
-                Comparator.nullsLast(Comparator.reverseOrder())
-        ));
-        serviceChanges.removeIf(item -> !seenCodes.add(item.getServiceLabelMappingId().getCode()));
+//        Set<String> seenCodes = new HashSet<>();
+//        serviceChanges.sort(Comparator.comparing(
+//                ServiceChangesDto::getCreationDate,
+//                Comparator.nullsLast(Comparator.reverseOrder())
+//        ));
+//        serviceChanges.removeIf(item -> !seenCodes.add(item.getServiceLabelMappingId().getCode()));
     }
 
 
@@ -199,5 +217,124 @@ public class ServiceChangeRequestService extends BaseService {
         };
     }
 
+// TODO: в бд уникальная связка service_change_request_id + service_label_mapping_id. В рамках одного запроса изменяем одно поле.
+    public Map<String, List<Object>> saveChanges(UUID uuid, SaveChangesDto services) {
+
+        List<Object> saved = new ArrayList<>();
+        List<Object> updated = new ArrayList<>();
+        List<Object> deleted = new ArrayList<>();
+
+        Map<String, Map<String, JsonNode>> differences = getChanges(uuid, services);
+        Map<String, ServiceChangesDto> serviceChangeRequests = getServiceChangeRequests(uuid);
+        Map<String, UUID> labelMappingMap = getLabelMappings(differences);
+
+        for (Map.Entry<String, Map<String, JsonNode>> difference : differences.entrySet()) {
+            String fieldOrigin = difference.getKey();
+            String oldValue = getStringValue(difference.getValue().get("oldValue"));
+            String newValue = getStringValue(difference.getValue().get("newValue"));
+
+            // уже есть запрос на изменение поля
+            if (serviceChangeRequests.containsKey(fieldOrigin)) {
+                // запись запроса из справочника
+                ServiceChangesDto changeRequest = serviceChangeRequests.get(fieldOrigin);
+
+                // Обновляем запись, только если снова не пришел тот же newValue. Иначе лишний update
+                if (!Objects.equals(newValue, changeRequest.getNewValue())) {
+                    changeRequest.setNewValue(newValue);
+                    changeRequest.setCreationDate(OffsetDateTime.now());
+                    CatalogItemDTO res = mdmApiService.updateCatalogDetailItem(uuid, changeRequest.getUuid(), CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), CatalogNames.SERVICE_CHANGES.getOrigin(), changeRequest, CatalogItemDTO.class);
+                    updated.add(res);
+                }
+                serviceChangeRequests.remove(fieldOrigin);
+            } else if (labelMappingMap.containsKey(fieldOrigin)) {
+                // создаем запрос, но только если в service_label_mapping определено данное поле
+                ServiceChangesDto dto = new ServiceChangesDto(oldValue, newValue, labelMappingMap.get(fieldOrigin));
+                CatalogItemDTO res = mdmApiService.createCatalogDetailItem(uuid, CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), CatalogNames.SERVICE_CHANGES.getOrigin(), dto, CatalogItemDTO.class);
+                saved.add(res);
+            }
+        }
+        // Если существующая запись в детализации service_changes не попала в differences, значит old_value и new_value совпали.
+        // Значит пользователь вернул значение обратно и такой запрос необходимо удалить
+        for (ServiceChangesDto serviceChangesDto : serviceChangeRequests.values()) {
+            mdmApiService.deleteCatalogDetailItem(uuid, serviceChangesDto.getUuid(), CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), CatalogNames.SERVICE_CHANGES.getOrigin(), serviceChangesDto, CatalogItemDTO.class);
+            deleted.add(serviceChangesDto.getServiceLabelMappingId().getCode());
+        }
+
+        HashMap<String, List<Object>> updatedMap = new HashMap<>();
+        updatedMap.put("updated", updated);
+        updatedMap.put("deleted", deleted);
+        updatedMap.put("saved", saved);
+        return updatedMap;
+    }
+
+    /**
+     * Получение информации из справочника service_label_mapping
+     *
+     * @param differences изменения между двумя объектами услуг
+     * @return {@code Map}, где key - origin поля, value - uuid записи в справочнике
+     */
+    private Map<String, UUID> getLabelMappings(Map<String, Map<String, JsonNode>> differences) {
+        if (!differences.isEmpty()) {
+            List<ServiceLabelMappingDto> labelMappingList = searchService.searchServiceLabelMapping(Map.of("code_in", differences.keySet()),
+                    Pageable.ofSize(differences.size()), 0, 0).getContent();
+            return labelMappingList.stream().collect(Collectors.toMap(ServiceLabelMappingDto::getCode, ServiceLabelMappingDto::getUuid));
+        }
+        return Map.of();
+    }
+
+    /**
+     * Получение запросов на изменение полей
+     *
+     * @param uuid идентификатор запроса
+     * @return {@code Map}, где key - origin поля, value - запись в детализации service_changes по данному полю
+     */
+    private Map<String, ServiceChangesDto> getServiceChangeRequests(UUID uuid) {
+        List<ServiceChangesDto> changeRequestDto = searchService.getServiceChanges(uuid, Pageable.ofSize(100), 1, 0).getContent();
+        return changeRequestDto.stream()
+                .collect(Collectors.toMap(it -> it.getServiceLabelMappingId().getCode(), item -> item));
+    }
+
+    //TODO: old_value - NOT NULL поле. И new_value тоже должно принимать пустую строку, можно ведь запросить удаление значения.
+    private String getStringValue(JsonNode value) {
+        String res = value.isValueNode() ? value.asString() : value.toString();
+        return StringUtils.hasText(res) ? res : "EMPTY";
+    }
+
+    /**
+     * Сравнивает все поля двух объектов.
+     *
+     * @return - Map старых и новых значений, где ключ - origin поля
+     */
+    public Map<String, Map<String, JsonNode>> getChanges(UUID uuid, SaveChangesDto services) {
+
+
+        // TODO: скорее всего удалить
+        if (Objects.isNull(services.getOldValue())) {
+            ServiceChangeRequestSimpleDto serviceChangeReqDto = searchService.getServiceChangeRequestItem(uuid, ServiceChangeRequestSimpleDto.class, 0, 0);
+            ServiceDto oldService = searchService.getServiceItem(serviceChangeReqDto.getServiceUuid(), ServiceDto.class, 1, 2);
+            services.setOldValue(oldService);
+        }
+
+        ObjectNode oldNode = objectMapper.valueToTree(services.getOldValue());
+        ObjectNode newNode = objectMapper.valueToTree(services.getNewValue());
+
+        Map<String, Map<String, JsonNode>> differences = new HashMap<>();
+
+        for (Map.Entry<String, JsonNode> entry : oldNode.properties()) {
+            String fieldName = entry.getKey();
+
+            JsonNode oldValue = entry.getValue();
+            JsonNode newValue = newNode.get(fieldName);
+
+            if (!Objects.equals(oldValue, newValue)) {
+                Map<String, JsonNode> values = new LinkedHashMap<>();
+                values.put("oldValue", oldValue);
+                values.put("newValue", newValue);
+
+                differences.put(fieldName, values);
+            }
+        }
+        return differences;
+    }
 
 }

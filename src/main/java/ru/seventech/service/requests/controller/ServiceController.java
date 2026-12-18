@@ -15,12 +15,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ru.seventech.service.requests.dto.ItemSearchRequestDto;
 import ru.seventech.service.requests.dto.NoticeRequestDto;
+import ru.seventech.service.requests.dto.SaveChangesDto;
+import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceDto;
 import ru.seventech.service.requests.dto.service.ServiceSearchDto;
 import ru.seventech.service.requests.service.NoticeRequestService;
 import ru.seventech.service.requests.service.request.ServiceResearchService;
+import tools.jackson.databind.JsonNode;
 
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController

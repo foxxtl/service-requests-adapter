@@ -43,20 +43,23 @@ public class MdmApiService extends BaseService {
     @Value("${mdm-adapter.catalog-item-create}")
     private String createPath;
 
+    @Value("${mdm-adapter.catalog-item-detail-create}")
+    private String createDetailPath;
+
+    @Value("${mdm-adapter.catalog-item-detail-update}")
+    private String updateDetailPath;
+
+    @Value("${mdm-adapter.catalog-item-get-detail-items}")
+    private String getDetailItemsPath;
+
     public MdmApiService(BaseSecurityHelper securityHelper, RestTemplate rest,
                          MdmEntityToFetchFilterConverterServiceImpl fetchFilterConverter) {
         super(securityHelper, rest);
         this.fetchFilterConverter = fetchFilterConverter;
     }
 
-    public <T> List<T> searchCatalogItems(String catalogIdentifier, Map<String, Object> filter,
-                                          Class<T> clazz, int deepRefs, int deepDetails) {
-        PageResponse<T> pageResponse = searchPageCatalogItems(catalogIdentifier, filter, null, clazz, deepRefs, deepDetails);
-        return pageResponse.getContent();
-    }
-
-    public <T> PageResponse<T> searchPageCatalogItems(String catalogIdentifier, Map<String, Object> filter, Pageable pageable,
-                                                      Class<T> clazz, int deepRefs, int deepDetails) {
+    public <T> PageResponse<T> searchCatalogItems(String catalogIdentifier, Map<String, Object> filter, Pageable pageable,
+                                                  Class<T> clazz, int deepRefs, int deepDetails) {
         URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + searchPath,
                 ImmutableMap.of("catalogIdentifier", catalogIdentifier));
 
@@ -98,6 +101,61 @@ public class MdmApiService extends BaseService {
         Map<String, Object> requestBody = Map.of("fields", createDto);
 
         return entityAction(requestBody, expand, HttpMethod.POST, headers(true), clazz);
+    }
+
+    public <T> PageResponse<T> getCatalogDetailItems(UUID uuid, String catalogIdentifier, String detailIdentifier, Pageable pageable,
+                                       Class<T> clazz, int deepRefs, int deepDetails) {
+        URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + getDetailItemsPath,
+                ImmutableMap.of("catalogIdentifier", catalogIdentifier,
+                        "detailIdentifier", detailIdentifier,
+                        "parentUuid", uuid));
+
+        if (Objects.nonNull(pageable)) {
+            expand = setPageSizeParams(expand, pageable);
+        }
+
+        List<Object> fetchFields = fetchFilterConverter.convert(clazz, deepRefs, deepDetails);
+        ItemParamsRequestDTO paramsRequestDto = new ItemParamsRequestDTO(fetchFields);
+
+        ResolvableType resolvableType = ResolvableType.forClassWithGenerics(PageResponse.class, clazz);
+
+        return getPageItemsListAction(paramsRequestDto, expand, HttpMethod.POST, headers(true), ParameterizedTypeReference.forType(resolvableType.getType()));
+
+    }
+
+    public <T> T createCatalogDetailItem(UUID uuid, String catalogIdentifier, String detailIdentifier, Object createDto, Class<T> clazz) {
+        URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + createDetailPath,
+                ImmutableMap.of("catalogIdentifier", catalogIdentifier,
+                        "detailIdentifier", detailIdentifier,
+                        "parentUuid", uuid));
+
+        Map<String, Object> requestBody = Map.of("fields", createDto);
+
+        return entityAction(requestBody, expand, HttpMethod.POST, headers(true), clazz);
+    }
+
+    public <T> T updateCatalogDetailItem(UUID parentUuid, UUID uuid, String catalogIdentifier, String detailIdentifier, Object createDto, Class<T> clazz) {
+        URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + updateDetailPath,
+                ImmutableMap.of("catalogIdentifier", catalogIdentifier,
+                        "detailIdentifier", detailIdentifier,
+                        "parentUuid", parentUuid,
+                        "uuid", uuid));
+
+        Map<String, Object> requestBody = Map.of("fields", createDto);
+
+        return entityAction(requestBody, expand, HttpMethod.PUT, headers(true), clazz);
+    }
+
+    public <T> T deleteCatalogDetailItem(UUID parentUuid, UUID uuid, String catalogIdentifier, String detailIdentifier, Object createDto, Class<T> clazz) {
+        URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + updateDetailPath,
+                ImmutableMap.of("catalogIdentifier", catalogIdentifier,
+                        "detailIdentifier", detailIdentifier,
+                        "parentUuid", parentUuid,
+                        "uuid", uuid));
+
+        Map<String, Object> requestBody = Map.of("fields", createDto);
+
+        return entityAction(requestBody, expand, HttpMethod.DELETE, headers(true), clazz);
     }
 
     private URI setPageSizeParams(URI expand, Pageable pageable) {

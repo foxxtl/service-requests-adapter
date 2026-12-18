@@ -9,6 +9,8 @@ import ru.seventech.basetemplate.error.NotFoundException;
 import ru.seventech.service.requests.dto.NoticeTemplate;
 import ru.seventech.service.requests.dto.ProviderArmSettingsDto;
 import ru.seventech.service.requests.dto.ServiceActionLogDto;
+import ru.seventech.service.requests.dto.ServiceChangesDto;
+import ru.seventech.service.requests.dto.ServiceLabelMappingDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.enums.CatalogNames;
 import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
@@ -29,7 +31,7 @@ public class SearchService {
     private final MdmApiService mdmApiService;
 
     public <T> PageResponse<T> searchServices(Map<String, Object> filter, Pageable pageable, Class<T> responseType, int deepRefs, int deepDetails) {
-        return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE.getOrigin(), filter, pageable, responseType, deepRefs, deepDetails);
+        return mdmApiService.searchCatalogItems(CatalogNames.SERVICE.getOrigin(), filter, pageable, responseType, deepRefs, deepDetails);
     }
 
     public <T> T getServiceItem(UUID uuid, Class<T> responseType, int deepRefs, int deepDetails) {
@@ -37,37 +39,46 @@ public class SearchService {
     }
 
     public <T> PageResponse<T> searchServiceChangeRequest(Map<String, Object> filter, Pageable pageable, Class<T> responseType, int deepRefs, int deepDetails) {
-        return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), filter, pageable, responseType, deepRefs, deepDetails);
+        return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), filter, pageable, responseType, deepRefs, deepDetails);
     }
 
     public <T> T getServiceChangeRequestItem(UUID uuid, Class<T> responseType, int deepRefs, int deepDetails) {
         return mdmApiService.getCatalogItem(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), uuid, responseType, deepRefs, deepDetails);
     }
 
+    public PageResponse<ServiceChangesDto> getServiceChanges(UUID uuid, Pageable pageable, int deepRefs, int deepDetails) {
+        return mdmApiService.getCatalogDetailItems(uuid, CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(),
+                CatalogNames.SERVICE_CHANGES.getOrigin(), pageable, ServiceChangesDto.class, deepRefs, deepDetails);
+    }
+
     public PageResponse<CatalogItemDTO> searchServiceReqStatuses(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
-        return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE_REQUEST_STATUSES.getOrigin(), filter, pageable, CatalogItemDTO.class, deepRefs, deepDetails);
+        return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_REQUEST_STATUSES.getOrigin(), filter, pageable, CatalogItemDTO.class, deepRefs, deepDetails);
     }
 
     public PageResponse<UserProfileDto> searchUserProfile(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
-        return mdmApiService.searchPageCatalogItems(CatalogNames.USER_PROFILE.getOrigin(), filter, pageable, UserProfileDto.class, deepRefs, deepDetails);
+        return mdmApiService.searchCatalogItems(CatalogNames.USER_PROFILE.getOrigin(), filter, pageable, UserProfileDto.class, deepRefs, deepDetails);
+    }
+
+    public PageResponse<ServiceLabelMappingDto> searchServiceLabelMapping(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
+        return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_LABEL_MAPPING.getOrigin(), filter, pageable, ServiceLabelMappingDto.class, deepRefs, deepDetails);
     }
 
     public PageResponse<ServiceActionLogDto> searchServiceActionLog(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
-        return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE_ACTION_LOG.getOrigin(), filter, pageable, ServiceActionLogDto.class, deepRefs, deepDetails);
+        return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_ACTION_LOG.getOrigin(), filter, pageable, ServiceActionLogDto.class, deepRefs, deepDetails);
     }
 
     public PageResponse<ServiceReqAddValuesDto> searchServiceReqAddValues(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
-        return mdmApiService.searchPageCatalogItems(CatalogNames.SERVICE_REQ_ADD_VALUES.getOrigin(), filter, pageable, ServiceReqAddValuesDto.class, deepRefs, deepDetails);
+        return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_REQ_ADD_VALUES.getOrigin(), filter, pageable, ServiceReqAddValuesDto.class, deepRefs, deepDetails);
     }
 
     public ProviderArmSettingsDto searchProviderArmSetting(Map<String, Object> filter) {
-        List<ProviderArmSettingsDto> setting = mdmApiService.searchPageCatalogItems(CatalogNames.PROVIDER_ARM_SETTINGS.getOrigin(),
+        List<ProviderArmSettingsDto> setting = mdmApiService.searchCatalogItems(CatalogNames.PROVIDER_ARM_SETTINGS.getOrigin(),
                 filter, Pageable.ofSize(1), ProviderArmSettingsDto.class, 0, 0).getContent();
         return getFirstOrThrowEx(setting, () -> new NotFoundException("В справочнике provider_arm_settings не найдена настройка по фильтру: ", filter.toString()));
     }
 
     public NoticeTemplate searchNoticeTemplate(String name) {
-        List<NoticeTemplate> template = mdmApiService.searchPageCatalogItems(CatalogNames.NOTICE_TEMPLATE.getOrigin(),
+        List<NoticeTemplate> template = mdmApiService.searchCatalogItems(CatalogNames.NOTICE_TEMPLATE.getOrigin(),
                 Map.of("name", name), Pageable.ofSize(1), NoticeTemplate.class, 0, 0).getContent();
         return getFirstOrThrowEx(template, () -> new NotFoundException("В справочнике notice_template не найден шаблон для отправки email уведомления. name: ", name));
     }

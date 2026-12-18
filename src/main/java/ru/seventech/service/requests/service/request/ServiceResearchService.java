@@ -13,9 +13,13 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.RestTemplate;
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
 import ru.seventech.service.requests.dto.ItemSearchRequestDto;
+import ru.seventech.service.requests.dto.SaveChangesDto;
 import ru.seventech.service.requests.dto.ServiceActionLogDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
+import ru.seventech.service.requests.dto.ServiceChangesDto;
 import ru.seventech.service.requests.dto.cache.SearchServiceCacheKey;
+import ru.seventech.service.requests.dto.enums.CatalogNames;
+import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
 import ru.seventech.service.requests.dto.service.ServiceDto;
@@ -23,12 +27,20 @@ import ru.seventech.service.requests.dto.service.ServiceReqAddValuesDto;
 import ru.seventech.service.requests.dto.service.ServiceSearchDto;
 import ru.seventech.service.requests.dto.service.fields.PortalEku;
 import ru.seventech.service.requests.service.BaseService;
+import ru.seventech.service.requests.service.mdm.MdmApiService;
 import ru.seventech.service.requests.service.mdm.SearchService;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.time.Duration;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -43,17 +55,19 @@ import java.util.stream.Collectors;
 public class ServiceResearchService extends BaseService {
 
     private final SearchService searchService;
+    private final MdmApiService mdmApiService;
 
     private final Cache<SearchServiceCacheKey, PageResponse<ServiceSearchDto>> serviceSearchCache;
     private final Cache<UUID, ServiceDto> serviceItemCache;
 
     private final PageRequest MAX_PAGE_SIZE = PageRequest.ofSize(1000);
 
-    public ServiceResearchService(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService,
+    public ServiceResearchService(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService, MdmApiService mdmApiService,
                                   @Value("${cache.search.time-to-live}") Duration timeToLive,
                                   @Value("${cache.search.capacity}") int capacity) {
         super(securityHelper, rest);
         this.searchService = searchService;
+        this.mdmApiService = mdmApiService;
         this.serviceSearchCache = Caffeine.newBuilder().expireAfterWrite(timeToLive).maximumSize(capacity).build();
         this.serviceItemCache = Caffeine.newBuilder().expireAfterWrite(timeToLive).maximumSize(capacity).build();
     }
@@ -71,7 +85,7 @@ public class ServiceResearchService extends BaseService {
 
         mapServiceActionLog(uuid, response);
         mapReqAddValues(List.of(response), null);
-        mapServiceChangeRequest( response);
+        mapServiceChangeRequest(response);
 
         serviceItemCache.put(uuid, response);
         return response;
@@ -175,6 +189,9 @@ public class ServiceResearchService extends BaseService {
     private Map<String, Object> getServiceFilter(Map<String, Object> serviceFilter, boolean hasAnyFilter, Set<UUID> serviceIdList) {
         HashMap<String, Object> filter = CollectionUtils.isEmpty(serviceFilter) ? new HashMap<>() : new HashMap<>(serviceFilter);
 
+        OffsetDateTime todayWorkDay = OffsetDateTime.now(ZoneId.of("Europe/Moscow")).plusHours(0)
+                .with(LocalTime.of(9, 0));
+
         if (requiredUserOrgFilter()) {
             filter.put("orgId", getUserOrgId());
         }
@@ -208,7 +225,7 @@ public class ServiceResearchService extends BaseService {
     private void mapServiceActionLog(UUID serviceId, ServiceDto serviceDto) {
         List<ServiceActionLogDto> serviceActionLog = searchService.searchServiceActionLog(Map.of("serviceId", serviceId),
                 MAX_PAGE_SIZE, 0, 0).getContent();
-        serviceDto.setServiceActionsLog(serviceActionLog);
+//        serviceDto.setServiceActionsLog(serviceActionLog);
     }
 
     private void sortResult(List<ServiceSearchDto> serviceList, Pageable pageable) {
@@ -258,5 +275,8 @@ public class ServiceResearchService extends BaseService {
             default -> null;
         };
     }
+
+
+
 
 }

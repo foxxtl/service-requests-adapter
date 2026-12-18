@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import ru.seventech.service.requests.dto.SaveChangesDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestFilterDto;
 import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
 import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
@@ -17,6 +18,7 @@ import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceDto;
 import ru.seventech.service.requests.service.request.ServiceChangeRequestService;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -47,6 +49,18 @@ public class ServiceChangeRequestController {
 //    @PreAuthorize("@baseSecurityHelper.getCurrentUserOnline().hasAnyRole({'service_req_provider'})")
     public CatalogItemDTO create(@RequestBody Map<String, UUID> requestBody) {
         return serviceChangeRequestService.create(requestBody.get("serviceUuid"));
+    }
+
+    /**
+     * Сохраняет изменения по услуге.
+     * Вариант 1 - Фронт передает объект с формы + uuid услуги. Я получаю из БД текущий объект и сравниваю
+     * Вариант 2 - Фронт передает старый и новый объект. Я сравниваю.
+
+     */
+    @PostMapping("/{uuid}/save-changes")
+    @Operation(summary = "Сохранение изменений")
+    public Map<String, List<Object>> getChanges(@PathVariable UUID uuid, @RequestBody SaveChangesDto services) {
+        return serviceChangeRequestService.saveChanges(uuid, services);
     }
 
 }

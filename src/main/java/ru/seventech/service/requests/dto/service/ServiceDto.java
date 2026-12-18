@@ -77,7 +77,7 @@ public class ServiceDto extends ServiceSearchDto {
     private List<CostServiceDescEKU> costServiceDescEKU;
     private List<ContactsOrgEkuDto> contactsOrgEKU = new ArrayList<>();
 
-    // связанные записи
+     // связанные записи
 
     @NotFetch
     @Schema(description = "Данные по связанной записи service_change_request")

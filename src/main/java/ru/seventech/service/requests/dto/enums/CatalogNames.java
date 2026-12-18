@@ -12,7 +12,9 @@ public enum CatalogNames {
     PROVIDER_ARM_SETTINGS("provider_arm_settings"),
     NOTICE_TEMPLATE("notice_template"),
     SERVICE_CHANGE_REQUEST("service_change_request"),
+    SERVICE_CHANGES("serviceChanges"),
     SERVICE_ACTION_LOG("service_actions_log"),
+    SERVICE_LABEL_MAPPING("service_label_mapping"),
     SERVICE_REQUEST_STATUSES("service_request_statuses"),
     SERVICE_REQ_ADD_VALUES("service_req_add_values");
 

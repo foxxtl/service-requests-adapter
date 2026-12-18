@@ -24,4 +24,9 @@ public class ItemParamsRequestDTO {
         this.filter = filter;
         this.fetchFields = fetchFields;
     }
+
+    public ItemParamsRequestDTO(List<Object> fetchFields) {
+
+        this.fetchFields = fetchFields;
+    }
 }
