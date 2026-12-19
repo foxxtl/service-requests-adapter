@@ -346,6 +346,7 @@ public class ServiceChangeRequestService extends BaseService {
 
         ServiceRequestStatusDto statusDto = searchService.getServiceReqStatus(Map.of("code", requestDto.getStatusCode()), null, 0, 0);
 
+        // Todo: это изменение можно провернуть одним запросом.
         CatalogItemDTO requestBody = new CatalogItemDTO(Map.of("currentStatusId", statusDto.getUuid(), "currentStatusDate", LocalDate.now()));
         ServiceChangeRequestSimpleDto result = mdmApiService.updateCatalogItem(uuid, CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), requestBody, ServiceChangeRequestSimpleDto.class);
 
