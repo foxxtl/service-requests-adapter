@@ -39,12 +39,10 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -217,7 +215,7 @@ public class ServiceChangeRequestService extends BaseService {
         };
     }
 
-// TODO: в бд уникальная связка service_change_request_id + service_label_mapping_id. В рамках одного запроса изменяем одно поле.
+    // TODO: в бд уникальная связка service_change_request_id + service_label_mapping_id. В рамках одного запроса изменяем одно поле.
     public Map<String, List<Object>> saveChanges(UUID uuid, SaveChangesDto services) {
 
         List<Object> saved = new ArrayList<>();
@@ -260,11 +258,7 @@ public class ServiceChangeRequestService extends BaseService {
             deleted.add(serviceChangesDto.getServiceLabelMappingId().getCode());
         }
 
-        HashMap<String, List<Object>> updatedMap = new HashMap<>();
-        updatedMap.put("updated", updated);
-        updatedMap.put("deleted", deleted);
-        updatedMap.put("saved", saved);
-        return updatedMap;
+        return Map.of("updated", updated, "deleted", deleted, "saved", saved);
     }
 
     /**
