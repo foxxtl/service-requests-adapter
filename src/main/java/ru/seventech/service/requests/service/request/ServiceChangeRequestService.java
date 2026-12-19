@@ -12,6 +12,8 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestTemplate;
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
+import ru.seventech.service.requests.dto.HistoryDto;
+import ru.seventech.service.requests.dto.HistoryRequestDto;
 import ru.seventech.service.requests.dto.OrgDto;
 import ru.seventech.service.requests.dto.SaveChangesDto;
 import ru.seventech.service.requests.dto.ServiceActionLogDto;
@@ -123,7 +125,7 @@ public class ServiceChangeRequestService extends BaseService {
 
     private ServiceChangeRequestSimpleDto createDto(UUID serviceUuid) {
         ServiceSearchDto serviceItem = searchService.getServiceItem(serviceUuid, ServiceSearchDto.class, 0, 0);
-        CatalogItemDTO statusDto = searchService.searchServiceReqStatuses(Map.of("code", "new"), null, 0, 0).getContent().get(0);
+        ServiceRequestStatusDto statusDto = searchService.getServiceReqStatus(Map.of("code", "new"), null, 0, 0);
         PageResponse<ServiceChangeRequestSimpleDto> response = searchService.searchServiceChangeRequest(
                 Map.of("serviceId", serviceItem), Pageable.ofSize(1), ServiceChangeRequestSimpleDto.class, 0, 0);
 
@@ -215,6 +217,12 @@ public class ServiceChangeRequestService extends BaseService {
         };
     }
 
+    /**
+     * Фиксирует изменения, которые пользователь хочет внести в сущность услуги в рамках своего запроса и сохраняет в детализацию service_changes.
+     *
+     * @param uuid     запроса на изменение услуги
+     * @param services новые и существующее описание услуги
+     */
     // TODO: в бд уникальная связка service_change_request_id + service_label_mapping_id. В рамках одного запроса изменяем одно поле.
     public Map<String, List<Object>> saveChanges(UUID uuid, SaveChangesDto services) {
 
@@ -331,4 +339,23 @@ public class ServiceChangeRequestService extends BaseService {
         return differences;
     }
 
+    /**
+     * Метод изменяет текущий статус запроса + пишет в детализацию history подробности данного изменения (comment + document)
+     */
+    public Map<String, Object> saveHistory(UUID uuid, HistoryRequestDto requestDto) {
+
+        ServiceRequestStatusDto statusDto = searchService.getServiceReqStatus(Map.of("code", requestDto.getStatusCode()), null, 0, 0);
+
+        CatalogItemDTO requestBody = new CatalogItemDTO(Map.of("currentStatusId", statusDto.getUuid(), "currentStatusDate", LocalDate.now()));
+        ServiceChangeRequestSimpleDto result = mdmApiService.updateCatalogItem(uuid, CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), requestBody, ServiceChangeRequestSimpleDto.class);
+
+        HistoryDto dto = new HistoryDto(requestDto, statusDto.getUuid(), getUserId());
+        CatalogItemDTO res = mdmApiService.createCatalogDetailItem(uuid, CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), CatalogNames.HISTORY.getOrigin(), dto, CatalogItemDTO.class);
+
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("createdHistory", res);
+        map.put("updatedStatus", result.getCurrentStatusId());
+
+        return map;
+    }
 }

@@ -179,7 +179,7 @@ public class NoticeRequestService extends BaseService {
         } else {
             ServiceReqAddValuesDto existingItem = serviceReqAdd.get(0);
             mapper.accept(existingItem);
-            mdmApiService.updateCatalogItem(CatalogNames.SERVICE_REQ_ADD_VALUES.getOrigin(), existingItem.getUuid(), existingItem, ServiceReqAddValuesDto.class);
+            mdmApiService.updateCatalogItem(existingItem.getUuid(), CatalogNames.SERVICE_REQ_ADD_VALUES.getOrigin(), existingItem, ServiceReqAddValuesDto.class);
         }
     }
 

@@ -85,7 +85,7 @@ public class MdmApiService extends BaseService {
         return entityAction(requestBody, expand, HttpMethod.POST, headers(true), clazz);
     }
 
-    public <T> T updateCatalogItem(String catalogIdentifier, UUID uuid, Object updateDto, Class<T> clazz) {
+    public <T> T updateCatalogItem( UUID uuid, String catalogIdentifier, Object updateDto, Class<T> clazz) {
         URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + catalogItemPathV1,
                 ImmutableMap.of("catalogIdentifier", catalogIdentifier, "uuid", uuid));
 

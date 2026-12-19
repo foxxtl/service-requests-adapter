@@ -11,6 +11,7 @@ import ru.seventech.service.requests.dto.ProviderArmSettingsDto;
 import ru.seventech.service.requests.dto.ServiceActionLogDto;
 import ru.seventech.service.requests.dto.ServiceChangesDto;
 import ru.seventech.service.requests.dto.ServiceLabelMappingDto;
+import ru.seventech.service.requests.dto.ServiceRequestStatusDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.enums.CatalogNames;
 import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
@@ -51,8 +52,14 @@ public class SearchService {
                 CatalogNames.SERVICE_CHANGES.getOrigin(), pageable, ServiceChangesDto.class, deepRefs, deepDetails);
     }
 
-    public PageResponse<CatalogItemDTO> searchServiceReqStatuses(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
-        return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_REQUEST_STATUSES.getOrigin(), filter, pageable, CatalogItemDTO.class, deepRefs, deepDetails);
+    public PageResponse<ServiceRequestStatusDto> searchServiceReqStatuses(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
+        return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_REQUEST_STATUSES.getOrigin(), filter, pageable, ServiceRequestStatusDto.class, deepRefs, deepDetails);
+    }
+
+    public ServiceRequestStatusDto getServiceReqStatus(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
+        List<ServiceRequestStatusDto> statuses =  mdmApiService.searchCatalogItems(CatalogNames.SERVICE_REQUEST_STATUSES.getOrigin(),
+                filter, pageable, ServiceRequestStatusDto.class, deepRefs, deepDetails).getContent();
+        return getFirstOrThrowEx(statuses, () -> new NotFoundException("В справочнике service_request_statuses не найден статус по фильтру: ", filter.toString()));
     }
 
     public PageResponse<UserProfileDto> searchUserProfile(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
