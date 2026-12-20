@@ -7,6 +7,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.ResolvableType;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -146,16 +147,14 @@ public class MdmApiService extends BaseService {
         return entityAction(requestBody, expand, HttpMethod.PUT, headers(true), clazz);
     }
 
-    public <T> T deleteCatalogDetailItem(UUID parentUuid, UUID uuid, String catalogIdentifier, String detailIdentifier, Object createDto, Class<T> clazz) {
+    public void deleteCatalogDetailItem(UUID parentUuid, UUID uuid, String catalogIdentifier, String detailIdentifier) {
         URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + updateDetailPath,
                 ImmutableMap.of("catalogIdentifier", catalogIdentifier,
                         "detailIdentifier", detailIdentifier,
                         "parentUuid", parentUuid,
                         "uuid", uuid));
 
-        Map<String, Object> requestBody = Map.of("fields", createDto);
-
-        return entityAction(requestBody, expand, HttpMethod.DELETE, headers(true), clazz);
+        entityAction(Map.of(), expand, HttpMethod.DELETE, headers(true), ResponseEntity.class);
     }
 
     private URI setPageSizeParams(URI expand, Pageable pageable) {

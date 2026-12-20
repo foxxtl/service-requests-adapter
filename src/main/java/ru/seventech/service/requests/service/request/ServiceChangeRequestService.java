@@ -56,8 +56,11 @@ public class ServiceChangeRequestService extends BaseService {
     private final MdmApiService mdmApiService;
     private final ObjectMapper objectMapper;
 
+    private final String SERVICE_CHANGE_REQUEST = CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin();
+
     private final Cache<SearchServiceChangeReqCacheKey, PageResponse<ServiceChangeRequestSimpleDto>> serviceSearchCache;
     private final Cache<UUID, ServiceDto> serviceItemCache;
+
 
     public ServiceChangeRequestService(BaseSecurityHelper securityHelper, RestTemplate rest, SearchService searchService, MdmApiService mdmApiService, ObjectMapper objectMapper,
                                        @Value("${cache.search.time-to-live}") Duration timeToLive,
@@ -113,7 +116,7 @@ public class ServiceChangeRequestService extends BaseService {
      */
     public CatalogItemDTO create(UUID serviceUuid) {
         ServiceChangeRequestSimpleDto item = createDto(serviceUuid);
-        ServiceChangeRequestSimpleDto res = mdmApiService.createCatalogItem(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), item, ServiceChangeRequestSimpleDto.class);
+        ServiceChangeRequestSimpleDto res = mdmApiService.createCatalogItem(SERVICE_CHANGE_REQUEST, item, ServiceChangeRequestSimpleDto.class);
 
         String author = getDisplayName();
         String actionText = "%s создал запрос №%s".formatted(author, item.getRequestNumber());
@@ -139,6 +142,7 @@ public class ServiceChangeRequestService extends BaseService {
         return item;
     }
 
+    //TODO: в serviceChanges не возвращает oldValue и newValue для объектов. Слишком много данных, которые фронт даже не будет использовать.
     /**
      * В serviceChanges оставляем только информацию о последнем изменении
      */
@@ -248,21 +252,21 @@ public class ServiceChangeRequestService extends BaseService {
                 if (!Objects.equals(newValue, changeRequest.getNewValue())) {
                     changeRequest.setNewValue(newValue);
                     changeRequest.setCreationDate(OffsetDateTime.now());
-                    CatalogItemDTO res = mdmApiService.updateCatalogDetailItem(uuid, changeRequest.getUuid(), CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), CatalogNames.SERVICE_CHANGES.getOrigin(), changeRequest, CatalogItemDTO.class);
+                    CatalogItemDTO res = updateDetailItem(uuid, changeRequest.getUuid(), CatalogNames.SERVICE_CHANGES.getOrigin(), changeRequest);
                     updated.add(res);
                 }
                 serviceChangeRequests.remove(fieldOrigin);
             } else if (labelMappingMap.containsKey(fieldOrigin)) {
                 // создаем запрос, но только если в service_label_mapping определено данное поле
                 ServiceChangesDto dto = new ServiceChangesDto(oldValue, newValue, labelMappingMap.get(fieldOrigin));
-                CatalogItemDTO res = mdmApiService.createCatalogDetailItem(uuid, CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), CatalogNames.SERVICE_CHANGES.getOrigin(), dto, CatalogItemDTO.class);
+                CatalogItemDTO res = createDetailItem(uuid, CatalogNames.SERVICE_CHANGES.getOrigin(), dto);
                 saved.add(res);
             }
         }
         // Если существующая запись в детализации service_changes не попала в differences, значит old_value и new_value совпали.
         // Значит пользователь вернул значение обратно и такой запрос необходимо удалить
         for (ServiceChangesDto serviceChangesDto : serviceChangeRequests.values()) {
-            mdmApiService.deleteCatalogDetailItem(uuid, serviceChangesDto.getUuid(), CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), CatalogNames.SERVICE_CHANGES.getOrigin(), serviceChangesDto, CatalogItemDTO.class);
+            deleteDetailItem(uuid, serviceChangesDto.getUuid(), CatalogNames.SERVICE_CHANGES.getOrigin());
             deleted.add(serviceChangesDto.getServiceLabelMappingId().getCode());
         }
 
@@ -346,17 +350,28 @@ public class ServiceChangeRequestService extends BaseService {
 
         ServiceRequestStatusDto statusDto = searchService.getServiceReqStatus(Map.of("code", requestDto.getStatusCode()), null, 0, 0);
 
-        // Todo: это изменение можно провернуть одним запросом.
         CatalogItemDTO requestBody = new CatalogItemDTO(Map.of("currentStatusId", statusDto.getUuid(), "currentStatusDate", LocalDate.now()));
-        ServiceChangeRequestSimpleDto result = mdmApiService.updateCatalogItem(uuid, CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), requestBody, ServiceChangeRequestSimpleDto.class);
+        ServiceChangeRequestSimpleDto result = mdmApiService.updateCatalogItem(uuid, SERVICE_CHANGE_REQUEST, requestBody, ServiceChangeRequestSimpleDto.class);
 
         HistoryDto dto = new HistoryDto(requestDto, statusDto.getUuid(), getUserId());
-        CatalogItemDTO res = mdmApiService.createCatalogDetailItem(uuid, CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), CatalogNames.HISTORY.getOrigin(), dto, CatalogItemDTO.class);
+        CatalogItemDTO res = createDetailItem(uuid, CatalogNames.HISTORY.getOrigin(), dto);
 
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("createdHistory", res);
         map.put("updatedStatus", result.getCurrentStatusId());
 
         return map;
+    }
+
+    private CatalogItemDTO createDetailItem(UUID uuid, String detailIdentifier, Object createDto) {
+        return mdmApiService.createCatalogDetailItem(uuid, SERVICE_CHANGE_REQUEST, detailIdentifier, createDto, CatalogItemDTO.class);
+    }
+
+    private CatalogItemDTO updateDetailItem(UUID parentUuid, UUID uuid, String detailIdentifier, Object updateDto) {
+        return mdmApiService.updateCatalogDetailItem(parentUuid, uuid, SERVICE_CHANGE_REQUEST, detailIdentifier, updateDto, CatalogItemDTO.class);
+    }
+
+    private void deleteDetailItem(UUID parentUuid, UUID uuid, String detailIdentifier) {
+        mdmApiService.deleteCatalogDetailItem(parentUuid, uuid, SERVICE_CHANGE_REQUEST, detailIdentifier);
     }
 }
