@@ -243,6 +243,7 @@ public class ServiceChangeRequestService extends BaseService {
 
         for (Map.Entry<String, Map<String, JsonNode>> difference : differences.entrySet()) {
             String fieldOrigin = difference.getKey();
+            //TODO: данное api только не сравнивает значения, если порядок в сложном объекте изменен. Изменили порядок записей - передаем на согласование.
             String oldValue = getStringValue(difference.getValue().get("oldValue"));
             String newValue = getStringValue(difference.getValue().get("newValue"));
 
