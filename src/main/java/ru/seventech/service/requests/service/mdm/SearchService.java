@@ -14,7 +14,6 @@ import ru.seventech.service.requests.dto.ServiceLabelMappingDto;
 import ru.seventech.service.requests.dto.ServiceRequestStatusDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.enums.CatalogNames;
-import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
 import ru.seventech.service.requests.dto.mdm.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceReqAddValuesDto;
 
@@ -48,7 +47,7 @@ public class SearchService {
     }
 
     public PageResponse<ServiceChangesDto> getServiceChanges(UUID uuid, Pageable pageable, int deepRefs, int deepDetails) {
-        return mdmApiService.getCatalogDetailItems(uuid, CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(),
+        return mdmApiService.getAllDetailItems(uuid, CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(),
                 CatalogNames.SERVICE_CHANGES.getOrigin(), pageable, ServiceChangesDto.class, deepRefs, deepDetails);
     }
 

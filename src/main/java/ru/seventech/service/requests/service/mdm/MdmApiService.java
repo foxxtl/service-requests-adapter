@@ -104,8 +104,8 @@ public class MdmApiService extends BaseService {
         return entityAction(requestBody, expand, HttpMethod.POST, headers(true), clazz);
     }
 
-    public <T> PageResponse<T> getCatalogDetailItems(UUID uuid, String catalogIdentifier, String detailIdentifier, Pageable pageable,
-                                       Class<T> clazz, int deepRefs, int deepDetails) {
+    public <T> PageResponse<T> getAllDetailItems(UUID uuid, String catalogIdentifier, String detailIdentifier, Pageable pageable,
+                                                 Class<T> clazz, int deepRefs, int deepDetails) {
         URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + getDetailItemsPath,
                 ImmutableMap.of("catalogIdentifier", catalogIdentifier,
                         "detailIdentifier", detailIdentifier,
@@ -124,7 +124,7 @@ public class MdmApiService extends BaseService {
 
     }
 
-    public <T> T createCatalogDetailItem(UUID uuid, String catalogIdentifier, String detailIdentifier, Object createDto, Class<T> clazz) {
+    public <T> T createDetailItem(UUID uuid, String catalogIdentifier, String detailIdentifier, Object createDto, Class<T> clazz) {
         URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + createDetailPath,
                 ImmutableMap.of("catalogIdentifier", catalogIdentifier,
                         "detailIdentifier", detailIdentifier,
@@ -135,7 +135,7 @@ public class MdmApiService extends BaseService {
         return entityAction(requestBody, expand, HttpMethod.POST, headers(true), clazz);
     }
 
-    public <T> T updateCatalogDetailItem(UUID parentUuid, UUID uuid, String catalogIdentifier, String detailIdentifier, Object createDto, Class<T> clazz) {
+    public <T> T updateDetailItem(UUID parentUuid, UUID uuid, String catalogIdentifier, String detailIdentifier, Object createDto, Class<T> clazz) {
         URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + updateDetailPath,
                 ImmutableMap.of("catalogIdentifier", catalogIdentifier,
                         "detailIdentifier", detailIdentifier,
@@ -147,7 +147,7 @@ public class MdmApiService extends BaseService {
         return entityAction(requestBody, expand, HttpMethod.PUT, headers(true), clazz);
     }
 
-    public void deleteCatalogDetailItem(UUID parentUuid, UUID uuid, String catalogIdentifier, String detailIdentifier) {
+    public void deleteDetailItem(UUID parentUuid, UUID uuid, String catalogIdentifier, String detailIdentifier) {
         URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + updateDetailPath,
                 ImmutableMap.of("catalogIdentifier", catalogIdentifier,
                         "detailIdentifier", detailIdentifier,

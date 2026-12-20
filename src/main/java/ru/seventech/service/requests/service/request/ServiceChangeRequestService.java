@@ -6,7 +6,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -271,7 +270,7 @@ public class ServiceChangeRequestService extends BaseService {
         // Если существующая запись в детализации service_changes не попала в differences, значит old_value и new_value совпали.
         // Значит пользователь вернул значение к исходному и такой запрос необходимо удалить
         for (ServiceChangesDto serviceChangesDto : serviceChangeRequests.values()) {
-            deleteDetailItem(uuid, serviceChangesDto.getUuid(), CatalogNames.SERVICE_CHANGES.getOrigin());
+            mdmApiService.deleteDetailItem(uuid, serviceChangesDto.getUuid(), SERVICE_CHANGE_REQUEST, CatalogNames.SERVICE_CHANGES.getOrigin());
             deleted.add(serviceChangesDto.getServiceLabelMappingId().getCode()); //TODO: к удалению
         }
 
@@ -369,14 +368,14 @@ public class ServiceChangeRequestService extends BaseService {
     }
 
     private CatalogItemDTO createDetailItem(UUID uuid, String detailIdentifier, Object createDto) {
-        return mdmApiService.createCatalogDetailItem(uuid, SERVICE_CHANGE_REQUEST, detailIdentifier, createDto, CatalogItemDTO.class);
+        return mdmApiService.createDetailItem(uuid, SERVICE_CHANGE_REQUEST, detailIdentifier, createDto, CatalogItemDTO.class);
     }
 
     private CatalogItemDTO updateDetailItem(UUID parentUuid, UUID uuid, String detailIdentifier, Object updateDto) {
-        return mdmApiService.updateCatalogDetailItem(parentUuid, uuid, SERVICE_CHANGE_REQUEST, detailIdentifier, updateDto, CatalogItemDTO.class);
+        return mdmApiService.updateDetailItem(parentUuid, uuid, SERVICE_CHANGE_REQUEST, detailIdentifier, updateDto, CatalogItemDTO.class);
     }
 
     private void deleteDetailItem(UUID parentUuid, UUID uuid, String detailIdentifier) {
-        mdmApiService.deleteCatalogDetailItem(parentUuid, uuid, SERVICE_CHANGE_REQUEST, detailIdentifier);
+        mdmApiService.deleteDetailItem(parentUuid, uuid, SERVICE_CHANGE_REQUEST, detailIdentifier);
     }
 }
