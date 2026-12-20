@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -234,6 +235,8 @@ public class ServiceChangeRequestService extends BaseService {
         List<Object> updated = new ArrayList<>();
         List<Object> deleted = new ArrayList<>();
 
+        List<Object> requestBody = new ArrayList<>();
+
         Map<String, Map<String, JsonNode>> differences = getChanges(uuid, services);
         Map<String, ServiceChangesDto> serviceChangeRequests = getServiceChangeRequests(uuid);
         Map<String, UUID> labelMappingMap = getLabelMappings(differences);
@@ -245,29 +248,30 @@ public class ServiceChangeRequestService extends BaseService {
 
             // уже есть запрос на изменение поля
             if (serviceChangeRequests.containsKey(fieldOrigin)) {
-                // запись запроса из справочника
                 ServiceChangesDto changeRequest = serviceChangeRequests.get(fieldOrigin);
 
-                // Обновляем запись, только если снова не пришел тот же newValue. Иначе лишний update
+                // Выставляем новое значение и дату только если полученное newValue отличается от существующего
                 if (!Objects.equals(newValue, changeRequest.getNewValue())) {
                     changeRequest.setNewValue(newValue);
                     changeRequest.setCreationDate(OffsetDateTime.now());
-                    CatalogItemDTO res = updateDetailItem(uuid, changeRequest.getUuid(), CatalogNames.SERVICE_CHANGES.getOrigin(), changeRequest);
-                    updated.add(res);
                 }
+                updated.add(changeRequest);  // TODO: к удалению
+                requestBody.add(changeRequest);
                 serviceChangeRequests.remove(fieldOrigin);
             } else if (labelMappingMap.containsKey(fieldOrigin)) {
-                // создаем запрос, но только если в service_label_mapping определено данное поле
-                ServiceChangesDto dto = new ServiceChangesDto(oldValue, newValue, labelMappingMap.get(fieldOrigin));
-                CatalogItemDTO res = createDetailItem(uuid, CatalogNames.SERVICE_CHANGES.getOrigin(), dto);
-                saved.add(res);
+                // создаем запрос, только если в service_label_mapping определено данное поле
+                saved.add(new ServiceChangesDto(oldValue, newValue, labelMappingMap.get(fieldOrigin))); //TODO: к удалению
+                requestBody.add(new ServiceChangesDto(oldValue, newValue, labelMappingMap.get(fieldOrigin)));
             }
         }
+        if (!requestBody.isEmpty()) {
+            mdmApiService.updateCatalogItem(uuid, SERVICE_CHANGE_REQUEST, Map.of(CatalogNames.SERVICE_CHANGES.getOrigin(), requestBody), CatalogItemDTO.class);
+        }
         // Если существующая запись в детализации service_changes не попала в differences, значит old_value и new_value совпали.
-        // Значит пользователь вернул значение обратно и такой запрос необходимо удалить
+        // Значит пользователь вернул значение к исходному и такой запрос необходимо удалить
         for (ServiceChangesDto serviceChangesDto : serviceChangeRequests.values()) {
             deleteDetailItem(uuid, serviceChangesDto.getUuid(), CatalogNames.SERVICE_CHANGES.getOrigin());
-            deleted.add(serviceChangesDto.getServiceLabelMappingId().getCode());
+            deleted.add(serviceChangesDto.getServiceLabelMappingId().getCode()); //TODO: к удалению
         }
 
         return Map.of("updated", updated, "deleted", deleted, "saved", saved);
