@@ -10,7 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;
 import ru.seventech.basetemplate.dto.auth.UserInfo;
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
-import ru.seventech.service.requests.dto.mdm.PageResponse;
+import ru.seventech.service.requests.dto.api.PageResponse;
 
 import java.net.URI;
 import java.util.List;

@@ -1,12 +1,11 @@
-package ru.seventech.service.requests.dto.service;
+package ru.seventech.service.requests.dto.service_change_request;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
-import ru.seventech.service.requests.dto.HistoryDto;
-import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
-import ru.seventech.service.requests.dto.ServiceChangesDto;
+import ru.seventech.service.requests.dto.service_change_request.detail.HistoryDto;
+import ru.seventech.service.requests.dto.service_change_request.detail.ServiceChangesDto;
 
 import java.util.List;
 
@@ -14,7 +13,7 @@ import java.util.List;
 @Setter
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Schema(description = "DTO для справочника service_change_request")
-public class ServiceChangeRequestDto extends ServiceChangeRequestSimpleDto {
+public class ServiceChangeRequestDto extends ServiceChangeRequestCommonDto {
 
 
     private Integer nextVersion;

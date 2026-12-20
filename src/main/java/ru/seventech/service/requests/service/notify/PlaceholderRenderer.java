@@ -1,4 +1,4 @@
-package ru.seventech.service.requests.service;
+package ru.seventech.service.requests.service.notify;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;

@@ -13,19 +13,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import ru.seventech.service.requests.dto.ItemSearchRequestDto;
-import ru.seventech.service.requests.dto.NoticeRequestDto;
-import ru.seventech.service.requests.dto.SaveChangesDto;
-import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
-import ru.seventech.service.requests.dto.mdm.PageResponse;
+import ru.seventech.service.requests.dto.api.ItemSearchRequestDto;
+import ru.seventech.service.requests.dto.api.NoticeRequestDto;
+import ru.seventech.service.requests.dto.api.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceDto;
-import ru.seventech.service.requests.dto.service.ServiceSearchDto;
-import ru.seventech.service.requests.service.NoticeRequestService;
+import ru.seventech.service.requests.dto.service.ServiceCommonDto;
+import ru.seventech.service.requests.service.notify.NoticeRequestService;
 import ru.seventech.service.requests.service.request.ServiceResearchService;
-import tools.jackson.databind.JsonNode;
 
-import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -55,7 +50,7 @@ public class ServiceController {
     @PostMapping("/search")
     @Operation(summary = "Получение перечня услуг, доступных пользователю")
 //    @PreAuthorize("@baseSecurityHelper.getCurrentUserOnline().hasAnyRole({'service_req_provider'})")
-    public PageResponse<ServiceSearchDto> search(@RequestBody ItemSearchRequestDto requestDTO,
+    public PageResponse<ServiceCommonDto> search(@RequestBody ItemSearchRequestDto requestDTO,
                                                  @ParameterObject Pageable pageable) {
         return researchService.search(requestDTO, pageable);
     }

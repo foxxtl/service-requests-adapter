@@ -11,13 +11,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import ru.seventech.service.requests.dto.HistoryDto;
-import ru.seventech.service.requests.dto.HistoryRequestDto;
-import ru.seventech.service.requests.dto.SaveChangesDto;
-import ru.seventech.service.requests.dto.ServiceChangeRequestFilterDto;
-import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
-import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
-import ru.seventech.service.requests.dto.mdm.PageResponse;
+import ru.seventech.service.requests.dto.api.HistoryRequestDto;
+import ru.seventech.service.requests.dto.api.SaveChangesRequestDto;
+import ru.seventech.service.requests.dto.api.ServiceChangeRequestFilterDto;
+import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestCommonDto;
+import ru.seventech.service.requests.dto.CatalogItemDTO;
+import ru.seventech.service.requests.dto.api.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceDto;
 import ru.seventech.service.requests.service.request.ServiceChangeRequestService;
 
@@ -36,7 +35,7 @@ public class ServiceChangeRequestController {
     //TODO: лишние атрибуты ответа orgProviderId, sendToRecDate
     @PostMapping("/search")
     @Operation(summary = "Получение перечня запросов Провайдера, доступных пользователю")
-    public PageResponse<ServiceChangeRequestSimpleDto> search(@RequestBody ServiceChangeRequestFilterDto requestDTO,
+    public PageResponse<ServiceChangeRequestCommonDto> search(@RequestBody ServiceChangeRequestFilterDto requestDTO,
                                                               @ParameterObject Pageable pageable) {
         return serviceChangeRequestService.search(requestDTO.getChangeRequestFilter(), pageable);
     }
@@ -65,7 +64,7 @@ public class ServiceChangeRequestController {
     //TODO: Какая политика доступа на изменение запроса? Кому он должен принадлежать? Стоит ли сравнить автора запроса (по org_provider_id) с токеном?
     @PostMapping("/{uuid}/save-changes")
     @Operation(summary = "Сохранение изменений")
-    public Map<String, List<Object>> saveChanges(@PathVariable UUID uuid, @RequestBody SaveChangesDto services) {
+    public Map<String, List<Object>> saveChanges(@PathVariable UUID uuid, @RequestBody SaveChangesRequestDto services) {
         return serviceChangeRequestService.saveChanges(uuid, services);
     }
 

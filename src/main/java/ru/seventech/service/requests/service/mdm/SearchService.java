@@ -9,12 +9,12 @@ import ru.seventech.basetemplate.error.NotFoundException;
 import ru.seventech.service.requests.dto.NoticeTemplate;
 import ru.seventech.service.requests.dto.ProviderArmSettingsDto;
 import ru.seventech.service.requests.dto.ServiceActionLogDto;
-import ru.seventech.service.requests.dto.ServiceChangesDto;
+import ru.seventech.service.requests.dto.service_change_request.detail.ServiceChangesDto;
 import ru.seventech.service.requests.dto.ServiceLabelMappingDto;
-import ru.seventech.service.requests.dto.ServiceRequestStatusDto;
+import ru.seventech.service.requests.dto.service_change_request.fields.ServiceRequestStatusDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.enums.CatalogNames;
-import ru.seventech.service.requests.dto.mdm.PageResponse;
+import ru.seventech.service.requests.dto.api.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceReqAddValuesDto;
 
 import java.util.List;

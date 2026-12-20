@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
-import ru.seventech.service.requests.dto.mdm.ItemParamsRequestDTO;
-import ru.seventech.service.requests.dto.mdm.PageResponse;
+import ru.seventech.service.requests.dto.api.ItemParamsRequestDTO;
+import ru.seventech.service.requests.dto.api.PageResponse;
 import ru.seventech.service.requests.service.BaseService;
 import ru.seventech.service.requests.service.utils.MdmEntityToFetchFilterConverterServiceImpl;
 

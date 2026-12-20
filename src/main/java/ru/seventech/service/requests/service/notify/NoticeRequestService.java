@@ -1,4 +1,4 @@
-package ru.seventech.service.requests.service;
+package ru.seventech.service.requests.service.notify;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -8,15 +8,15 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.RestTemplate;
 import ru.seventech.basetemplate.error.CustomMessageException;
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
-import ru.seventech.service.requests.dto.NoticeRequestDto;
+import ru.seventech.service.requests.dto.api.NoticeRequestDto;
 import ru.seventech.service.requests.dto.ServiceActionLogDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.enums.CatalogNames;
 import ru.seventech.service.requests.dto.service.ServiceReqAddValuesDto;
-import ru.seventech.service.requests.dto.service.ServiceSearchDto;
+import ru.seventech.service.requests.dto.service.ServiceCommonDto;
+import ru.seventech.service.requests.service.BaseService;
 import ru.seventech.service.requests.service.mdm.MdmApiService;
 import ru.seventech.service.requests.service.mdm.SearchService;
-import ru.seventech.service.requests.service.notify.NotificationService;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -56,7 +56,7 @@ public class NoticeRequestService extends BaseService {
 
     public void notice(NoticeRequestDto noticeRequestDto) {
         List<String> sendErrorsArray = new ArrayList<>();
-        List<ServiceSearchDto> serviceList = getServiceByUuid(noticeRequestDto.getServiceUuids());
+        List<ServiceCommonDto> serviceList = getServiceByUuid(noticeRequestDto.getServiceUuids());
         List<UserProfileDto> userProfileList = searchUserProfileList(serviceList);
 
         // связываем список контактных лиц с организацией-провайдером
@@ -64,7 +64,7 @@ public class NoticeRequestService extends BaseService {
                 ? Collections.emptyMap()
                 : userProfileList.stream().collect(Collectors.groupingBy(it -> it.getOrgId().getUuid()));
 
-        for (ServiceSearchDto serviceDto : serviceList) {
+        for (ServiceCommonDto serviceDto : serviceList) {
             UUID orgUuid = Objects.nonNull(serviceDto.getOrgId()) ? serviceDto.getOrgId().getUuid() : null;
 
             List<UserProfileDto> profilesByService = Objects.nonNull(orgUuid)
@@ -99,8 +99,8 @@ public class NoticeRequestService extends BaseService {
         notificationService.sendEmail(getContactCenterEmail(), "armProviderActualizationNoticeReport", null, Map.of("result", sendErrorsArray));
     }
 
-    private List<ServiceSearchDto> getServiceByUuid(List<UUID> serviceUuids) {
-        return searchService.searchServices(Map.of("uuid_in", serviceUuids), null, ServiceSearchDto.class, 1, 0).getContent();
+    private List<ServiceCommonDto> getServiceByUuid(List<UUID> serviceUuids) {
+        return searchService.searchServices(Map.of("uuid_in", serviceUuids), null, ServiceCommonDto.class, 1, 0).getContent();
     }
 
     /**
@@ -108,9 +108,9 @@ public class NoticeRequestService extends BaseService {
      */
     public void recActualize(NoticeRequestDto noticeRequestDto) {
         List<String> noticeArray = new ArrayList<>();
-        List<ServiceSearchDto> serviceList = getServiceByUuid(noticeRequestDto.getServiceUuids());
+        List<ServiceCommonDto> serviceList = getServiceByUuid(noticeRequestDto.getServiceUuids());
 
-        for (ServiceSearchDto serviceDto : serviceList) {
+        for (ServiceCommonDto serviceDto : serviceList) {
             String actionText = ACTUALIZE_ACTION.formatted(noticeRequestDto.getNoticeText(), getDisplayName(), serviceDto.getUuid());
             createServiceLogAction(serviceDto.getUuid(), actionText);
 
@@ -128,7 +128,7 @@ public class NoticeRequestService extends BaseService {
     /**
      * Метод ищет профили пользователей, связанные с услугами через их связь с организацией провайдером.
      */
-    private List<UserProfileDto> searchUserProfileList(List<ServiceSearchDto> serviceList) {
+    private List<UserProfileDto> searchUserProfileList(List<ServiceCommonDto> serviceList) {
         List<UUID> orgUuidList = serviceList.stream()
                 .filter(serviceNoticeDto -> Objects.nonNull(serviceNoticeDto.getOrgId()))
                 .map(it -> it.getOrgId().getUuid())
@@ -187,13 +187,13 @@ public class NoticeRequestService extends BaseService {
         return searchService.searchProviderArmSetting(Map.of("code", "contact_center_email")).getValue();
     }
 
-    private Map<String, Object> getErrorNoticePlaceholders(ServiceSearchDto serviceDto, String email) {
+    private Map<String, Object> getErrorNoticePlaceholders(ServiceCommonDto serviceDto, String email) {
         Map<String, Object> placeholders = getServiceInfoPlaceholders(serviceDto);
         placeholders.put("contactEmail", email);
         return placeholders;
     }
 
-    private Map<String, Object> getServiceInfoPlaceholders(ServiceSearchDto serviceDto) {
+    private Map<String, Object> getServiceInfoPlaceholders(ServiceCommonDto serviceDto) {
         Map<String, Object> placeholders = new HashMap<>();
         placeholders.put("productName", serviceDto.getProductName());
         placeholders.put("productNumber", serviceDto.getProductNumber());

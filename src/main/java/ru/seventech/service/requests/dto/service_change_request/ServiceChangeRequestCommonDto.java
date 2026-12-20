@@ -1,4 +1,4 @@
-package ru.seventech.service.requests.dto;
+package ru.seventech.service.requests.dto.service_change_request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -8,9 +8,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
+import ru.seventech.service.requests.dto.OrgDto;
+import ru.seventech.service.requests.dto.service_change_request.fields.ServiceRequestStatusDto;
+import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.annotation.NotFetch;
 import ru.seventech.service.requests.dto.annotation.Uuidable;
-import ru.seventech.service.requests.dto.service.ServiceSearchDto;
+import ru.seventech.service.requests.dto.service.ServiceCommonDto;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -21,7 +24,7 @@ import java.util.UUID;
 @Setter
 @Schema(description = "DTO справочника service_change_request")
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ServiceChangeRequestSimpleDto implements Uuidable {
+public class ServiceChangeRequestCommonDto implements Uuidable {
 
     private UUID uuid;
 
@@ -53,7 +56,7 @@ public class ServiceChangeRequestSimpleDto implements Uuidable {
 
     @NotNull
 //    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, value = "serviceId")
-    private ServiceSearchDto serviceId;
+    private ServiceCommonDto serviceId;
 
     @NotFetch
     @JsonIgnore

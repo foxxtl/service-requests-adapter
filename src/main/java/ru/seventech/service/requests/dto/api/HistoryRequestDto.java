@@ -1,4 +1,4 @@
-package ru.seventech.service.requests.dto;
+package ru.seventech.service.requests.dto.api;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;

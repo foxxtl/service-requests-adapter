@@ -12,22 +12,22 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestTemplate;
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
-import ru.seventech.service.requests.dto.HistoryDto;
-import ru.seventech.service.requests.dto.HistoryRequestDto;
+import ru.seventech.service.requests.dto.CatalogItemDTO;
 import ru.seventech.service.requests.dto.OrgDto;
-import ru.seventech.service.requests.dto.SaveChangesDto;
 import ru.seventech.service.requests.dto.ServiceActionLogDto;
-import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
-import ru.seventech.service.requests.dto.ServiceChangesDto;
 import ru.seventech.service.requests.dto.ServiceLabelMappingDto;
-import ru.seventech.service.requests.dto.ServiceRequestStatusDto;
+import ru.seventech.service.requests.dto.api.HistoryRequestDto;
+import ru.seventech.service.requests.dto.api.PageResponse;
+import ru.seventech.service.requests.dto.api.SaveChangesRequestDto;
 import ru.seventech.service.requests.dto.cache.SearchServiceChangeReqCacheKey;
 import ru.seventech.service.requests.dto.enums.CatalogNames;
-import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
-import ru.seventech.service.requests.dto.mdm.PageResponse;
-import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
+import ru.seventech.service.requests.dto.service.ServiceCommonDto;
 import ru.seventech.service.requests.dto.service.ServiceDto;
-import ru.seventech.service.requests.dto.service.ServiceSearchDto;
+import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestCommonDto;
+import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestDto;
+import ru.seventech.service.requests.dto.service_change_request.detail.HistoryDto;
+import ru.seventech.service.requests.dto.service_change_request.detail.ServiceChangesDto;
+import ru.seventech.service.requests.dto.service_change_request.fields.ServiceRequestStatusDto;
 import ru.seventech.service.requests.service.BaseService;
 import ru.seventech.service.requests.service.mdm.MdmApiService;
 import ru.seventech.service.requests.service.mdm.SearchService;
@@ -58,7 +58,7 @@ public class ServiceChangeRequestService extends BaseService {
 
     private final String SERVICE_CHANGE_REQUEST = CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin();
 
-    private final Cache<SearchServiceChangeReqCacheKey, PageResponse<ServiceChangeRequestSimpleDto>> serviceSearchCache;
+    private final Cache<SearchServiceChangeReqCacheKey, PageResponse<ServiceChangeRequestCommonDto>> serviceSearchCache;
     private final Cache<UUID, ServiceDto> serviceItemCache;
 
 
@@ -76,38 +76,49 @@ public class ServiceChangeRequestService extends BaseService {
     /**
      * Метод поиска запроса
      */
-    public PageResponse<ServiceChangeRequestSimpleDto> search(Map<String, Object> serviceChangeReqFilter, Pageable pageable) {
+    public PageResponse<ServiceChangeRequestCommonDto> search(Map<String, Object> serviceChangeReqFilter, Pageable pageable) {
         HashMap<String, Object> filter = buildFilter(serviceChangeReqFilter);
         SearchServiceChangeReqCacheKey cacheKey = new SearchServiceChangeReqCacheKey(filter, pageable);
-        PageResponse<ServiceChangeRequestSimpleDto> cacheResult = serviceSearchCache.getIfPresent(cacheKey);
+        PageResponse<ServiceChangeRequestCommonDto> cacheResult = serviceSearchCache.getIfPresent(cacheKey);
         if (Objects.nonNull(cacheResult)) {
             return cacheResult;
         }
 
-        PageResponse<ServiceChangeRequestSimpleDto> result = searchService.searchServiceChangeRequest(filter, pageable, ServiceChangeRequestSimpleDto.class, 1, 0);
+        PageResponse<ServiceChangeRequestCommonDto> result = searchService.searchServiceChangeRequest(filter, pageable, ServiceChangeRequestCommonDto.class, 1, 0);
         sortResult(result.getContent(), pageable);
         serviceSearchCache.put(cacheKey, result);
         return result;
     }
 
+    //TODO: нельзя кешировать получение объекта запроса. Потому что детализации изменяются чаще, чем обновляется кеш.
+    // Допустимо кешировать только объект услуги.
+
     /**
      * Метод получения запроса по идентификатору
      */
     public ServiceDto getItem(UUID uuid) {
-//        ServiceDto cacheResult = serviceItemCache.getIfPresent(uuid);
-//        if (Objects.nonNull(cacheResult)) {
-//            return cacheResult;
-//        }
-
         ServiceChangeRequestDto serviceChangeReqDto = searchService.getServiceChangeRequestItem(uuid, ServiceChangeRequestDto.class, 2, 2);
         if (requiredUserOrgFilter() && !Objects.equals(serviceChangeReqDto.getServiceId().getOrgUuid(), getUserOrgId())) {
             throw new AccessDeniedException("Запрашиваемая запись не принадлежит организации");
         }
         filterChanges(serviceChangeReqDto.getServiceChanges());
 
-        ServiceDto result = searchService.getServiceItem(serviceChangeReqDto.getServiceUuid(), ServiceDto.class, 1, 2);
+        ServiceDto result = getServiceItem(serviceChangeReqDto.getServiceUuid());
         result.setServiceChangeRequest(serviceChangeReqDto);
-        serviceItemCache.put(uuid, result);
+        return result;
+    }
+
+    /**
+     * Получаем объект услуги, связанный с запросом.
+     * Кешируем объект услуги, так как затратно получать его из БД со всеми детализациями
+     */
+    private ServiceDto getServiceItem(UUID serviceUuid) {
+        ServiceDto serviceFromCache = serviceItemCache.getIfPresent(serviceUuid);
+        if (Objects.nonNull(serviceFromCache)) {
+            return serviceFromCache;
+        }
+        ServiceDto result = searchService.getServiceItem(serviceUuid, ServiceDto.class, 1, 2);
+        serviceItemCache.put(serviceUuid, result);
         return result;
     }
 
@@ -115,8 +126,8 @@ public class ServiceChangeRequestService extends BaseService {
      * Метод создает запрос и логирует действия
      */
     public CatalogItemDTO create(UUID serviceUuid) {
-        ServiceChangeRequestSimpleDto item = createDto(serviceUuid);
-        ServiceChangeRequestSimpleDto res = mdmApiService.createCatalogItem(SERVICE_CHANGE_REQUEST, item, ServiceChangeRequestSimpleDto.class);
+        ServiceChangeRequestCommonDto item = createDto(serviceUuid);
+        ServiceChangeRequestCommonDto res = mdmApiService.createCatalogItem(SERVICE_CHANGE_REQUEST, item, ServiceChangeRequestCommonDto.class);
 
         String author = getDisplayName();
         String actionText = "%s создал запрос №%s".formatted(author, item.getRequestNumber());
@@ -126,16 +137,16 @@ public class ServiceChangeRequestService extends BaseService {
         return new CatalogItemDTO(res.getUuid());
     }
 
-    private ServiceChangeRequestSimpleDto createDto(UUID serviceUuid) {
-        ServiceSearchDto serviceItem = searchService.getServiceItem(serviceUuid, ServiceSearchDto.class, 0, 0);
+    private ServiceChangeRequestCommonDto createDto(UUID serviceUuid) {
+        ServiceCommonDto serviceItem = searchService.getServiceItem(serviceUuid, ServiceCommonDto.class, 0, 0);
         ServiceRequestStatusDto statusDto = searchService.getServiceReqStatus(Map.of("code", "new"), null, 0, 0);
-        PageResponse<ServiceChangeRequestSimpleDto> response = searchService.searchServiceChangeRequest(
-                Map.of("serviceId", serviceItem), Pageable.ofSize(1), ServiceChangeRequestSimpleDto.class, 0, 0);
+        PageResponse<ServiceChangeRequestCommonDto> response = searchService.searchServiceChangeRequest(
+                Map.of("serviceId", serviceItem), Pageable.ofSize(1), ServiceChangeRequestCommonDto.class, 0, 0);
 
-        ServiceChangeRequestSimpleDto item = new ServiceChangeRequestSimpleDto();
+        ServiceChangeRequestCommonDto item = new ServiceChangeRequestCommonDto();
         item.setRequestNumber("%s-%s".formatted(serviceItem.getProductNumber(), response.getTotalElements() + 1));
         item.setOrgProviderId(new OrgDto(getUserOrgId()));
-        item.setServiceId(new ServiceSearchDto(serviceUuid));
+        item.setServiceId(new ServiceCommonDto(serviceUuid));
         item.setCurrentStatusId(new ServiceRequestStatusDto(statusDto.getUuid()));
         item.setCurrentStatusDate(LocalDate.now());
         item.setStartVersion(serviceItem.getVersion());
@@ -143,6 +154,7 @@ public class ServiceChangeRequestService extends BaseService {
     }
 
     //TODO: в serviceChanges не возвращает oldValue и newValue для объектов. Слишком много данных, которые фронт даже не будет использовать.
+
     /**
      * В serviceChanges оставляем только информацию о последнем изменении
      */
@@ -171,15 +183,15 @@ public class ServiceChangeRequestService extends BaseService {
         return filter;
     }
 
-    private void sortResult(List<ServiceChangeRequestSimpleDto> serviceList, Pageable pageable) {
+    private void sortResult(List<ServiceChangeRequestCommonDto> serviceList, Pageable pageable) {
         if (CollectionUtils.isEmpty(serviceList) || pageable.getSort().isUnsorted()) {
             return;
         }
 
-        Comparator<ServiceChangeRequestSimpleDto> comparator = null;
+        Comparator<ServiceChangeRequestCommonDto> comparator = null;
 
         for (Sort.Order order : pageable.getSort()) {
-            Comparator<ServiceChangeRequestSimpleDto> currentComparator = getComparatorForProperty(order.getProperty());
+            Comparator<ServiceChangeRequestCommonDto> currentComparator = getComparatorForProperty(order.getProperty());
 
             if (currentComparator != null) {
                 if (order.isDescending()) {
@@ -199,24 +211,24 @@ public class ServiceChangeRequestService extends BaseService {
         serviceList.sort(comparator);
     }
 
-    private Comparator<ServiceChangeRequestSimpleDto> getComparatorForProperty(String property) {
+    private Comparator<ServiceChangeRequestCommonDto> getComparatorForProperty(String property) {
         return switch (property) {
             case "requestNumber" ->
-                    Comparator.comparing(ServiceChangeRequestSimpleDto::getRequestNumber, Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing(ServiceChangeRequestCommonDto::getRequestNumber, Comparator.nullsLast(Comparator.naturalOrder()));
             case "productName" ->
-                    Comparator.comparing((ServiceChangeRequestSimpleDto it) -> it.getServiceId().getProductName(), Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing((ServiceChangeRequestCommonDto it) -> it.getServiceId().getProductName(), Comparator.nullsLast(Comparator.naturalOrder()));
             case "productNumber" ->
-                    Comparator.comparing((ServiceChangeRequestSimpleDto it) -> it.getServiceId().getProductNumber(), Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing((ServiceChangeRequestCommonDto it) -> it.getServiceId().getProductNumber(), Comparator.nullsLast(Comparator.naturalOrder()));
             case "currentStatusId" ->
-                    Comparator.comparing((ServiceChangeRequestSimpleDto it) -> it.getCurrentStatusId().getCaption(), Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing((ServiceChangeRequestCommonDto it) -> it.getCurrentStatusId().getCaption(), Comparator.nullsLast(Comparator.naturalOrder()));
             case "orgId" ->
-                    Comparator.comparing((ServiceChangeRequestSimpleDto it) -> it.getServiceId().getOrgCaption(), Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing((ServiceChangeRequestCommonDto it) -> it.getServiceId().getOrgCaption(), Comparator.nullsLast(Comparator.naturalOrder()));
             case "recEmployeeId" ->
-                    Comparator.comparing(ServiceChangeRequestSimpleDto::getRecEmployeeFullName, Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing(ServiceChangeRequestCommonDto::getRecEmployeeFullName, Comparator.nullsLast(Comparator.naturalOrder()));
             case "createDate" ->
-                    Comparator.comparing(ServiceChangeRequestSimpleDto::getCreateDate, Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing(ServiceChangeRequestCommonDto::getCreateDate, Comparator.nullsLast(Comparator.naturalOrder()));
             case "finishDate" ->
-                    Comparator.comparing(ServiceChangeRequestSimpleDto::getFinishDate, Comparator.nullsLast(Comparator.naturalOrder()));
+                    Comparator.comparing(ServiceChangeRequestCommonDto::getFinishDate, Comparator.nullsLast(Comparator.naturalOrder()));
             default -> null;
         };
     }
@@ -228,7 +240,7 @@ public class ServiceChangeRequestService extends BaseService {
      * @param services новые и существующее описание услуги
      */
     // TODO: в бд уникальная связка service_change_request_id + service_label_mapping_id. В рамках одного запроса изменяем одно поле.
-    public Map<String, List<Object>> saveChanges(UUID uuid, SaveChangesDto services) {
+    public Map<String, List<Object>> saveChanges(UUID uuid, SaveChangesRequestDto services) {
 
         List<Object> saved = new ArrayList<>();
         List<Object> updated = new ArrayList<>();
@@ -236,15 +248,15 @@ public class ServiceChangeRequestService extends BaseService {
 
         List<Object> requestBody = new ArrayList<>();
 
-        Map<String, Map<String, JsonNode>> differences = getChanges(uuid, services);
+        Map<String, Map<String, String>> differences = getDifferences(uuid, services.getNewValue());
         Map<String, ServiceChangesDto> serviceChangeRequests = getServiceChangeRequests(uuid);
         Map<String, UUID> labelMappingMap = getLabelMappings(differences);
 
-        for (Map.Entry<String, Map<String, JsonNode>> difference : differences.entrySet()) {
+        for (Map.Entry<String, Map<String, String>> difference : differences.entrySet()) {
             String fieldOrigin = difference.getKey();
             //TODO: данное api только не сравнивает значения, если порядок в сложном объекте изменен. Изменили порядок записей - передаем на согласование.
-            String oldValue = getStringValue(difference.getValue().get("oldValue"));
-            String newValue = getStringValue(difference.getValue().get("newValue"));
+            String oldValue = difference.getValue().get("oldValue");
+            String newValue = difference.getValue().get("newValue");
 
             // уже есть запрос на изменение поля
             if (serviceChangeRequests.containsKey(fieldOrigin)) {
@@ -283,7 +295,7 @@ public class ServiceChangeRequestService extends BaseService {
      * @param differences изменения между двумя объектами услуг
      * @return {@code Map}, где key - origin поля, value - uuid записи в справочнике
      */
-    private Map<String, UUID> getLabelMappings(Map<String, Map<String, JsonNode>> differences) {
+    private Map<String, UUID> getLabelMappings(Map<String, Map<String, String>> differences) {
         if (!differences.isEmpty()) {
             List<ServiceLabelMappingDto> labelMappingList = searchService.searchServiceLabelMapping(Map.of("code_in", differences.keySet()),
                     Pageable.ofSize(differences.size()), 0, 0).getContent();
@@ -310,37 +322,37 @@ public class ServiceChangeRequestService extends BaseService {
         return StringUtils.hasText(res) ? res : "EMPTY";
     }
 
+    // TODO: 1. можно передавать 2 объекта.
+    //  2. Можно передавать 1 объект и искать другой объект по uuid запроса.
+    //  3. Можно передавать 1 объект и брать uuid услуги из него же.
+    //  Надежнее всего брать услугу по uuid запроса, чтобы избежать кейса с преднамеренной подменой uuid.
+    //  Подумать откуда легче, быстрее и безопаснее брать UUID услуги
+
     /**
-     * Сравнивает все поля двух объектов.
+     * Сравнивает все поля двух объектов serviceDto, связанный с запросом на изменение услуги.
      *
      * @return - Map старых и новых значений, где ключ - origin поля
      */
-    public Map<String, Map<String, JsonNode>> getChanges(UUID uuid, SaveChangesDto services) {
+    public Map<String, Map<String, String>> getDifferences(UUID serviceChangeReqUuid, ServiceDto newServiceValue) {
 
+        //либо так
+        ServiceChangeRequestCommonDto serviceChangeReqDto = searchService.getServiceChangeRequestItem(serviceChangeReqUuid, ServiceChangeRequestCommonDto.class, 0, 0);
+        // либо services.getNewValue().getUuid()
+        ServiceDto serviceOldValue = getServiceItem(serviceChangeReqDto.getServiceUuid());
 
-        // TODO: скорее всего удалить
-        if (Objects.isNull(services.getOldValue())) {
-            ServiceChangeRequestSimpleDto serviceChangeReqDto = searchService.getServiceChangeRequestItem(uuid, ServiceChangeRequestSimpleDto.class, 0, 0);
-            ServiceDto oldService = searchService.getServiceItem(serviceChangeReqDto.getServiceUuid(), ServiceDto.class, 1, 2);
-            services.setOldValue(oldService);
-        }
+        ObjectNode oldNode = objectMapper.valueToTree(serviceOldValue);
+        ObjectNode newNode = objectMapper.valueToTree(newServiceValue);
 
-        ObjectNode oldNode = objectMapper.valueToTree(services.getOldValue());
-        ObjectNode newNode = objectMapper.valueToTree(services.getNewValue());
-
-        Map<String, Map<String, JsonNode>> differences = new HashMap<>();
+        Map<String, Map<String, String>> differences = new HashMap<>();
 
         for (Map.Entry<String, JsonNode> entry : oldNode.properties()) {
             String fieldName = entry.getKey();
-
             JsonNode oldValue = entry.getValue();
             JsonNode newValue = newNode.get(fieldName);
 
             if (!Objects.equals(oldValue, newValue)) {
-                Map<String, JsonNode> values = new LinkedHashMap<>();
-                values.put("oldValue", oldValue);
-                values.put("newValue", newValue);
-
+                Map<String, String> values = Map.of("oldValue", getStringValue(oldValue),
+                        "newValue", getStringValue(newValue));
                 differences.put(fieldName, values);
             }
         }
@@ -354,11 +366,13 @@ public class ServiceChangeRequestService extends BaseService {
 
         ServiceRequestStatusDto statusDto = searchService.getServiceReqStatus(Map.of("code", requestDto.getStatusCode()), null, 0, 0);
 
+        // TODO: если оставлен комментарий с текущим статусом, нужно ли обновлять? Если нет, то как определить, что статус совпал?
+        //  Фронт будет передавать переменную isCurrentStatus или же беку делать запрос в БД и проверять статус.
         CatalogItemDTO requestBody = new CatalogItemDTO(Map.of("currentStatusId", statusDto.getUuid(), "currentStatusDate", LocalDate.now()));
-        ServiceChangeRequestSimpleDto result = mdmApiService.updateCatalogItem(uuid, SERVICE_CHANGE_REQUEST, requestBody, ServiceChangeRequestSimpleDto.class);
+        ServiceChangeRequestCommonDto result = mdmApiService.updateCatalogItem(uuid, SERVICE_CHANGE_REQUEST, requestBody, ServiceChangeRequestCommonDto.class);
 
         HistoryDto dto = new HistoryDto(requestDto, statusDto.getUuid(), getUserId());
-        CatalogItemDTO res = createDetailItem(uuid, CatalogNames.HISTORY.getOrigin(), dto);
+        CatalogItemDTO res = mdmApiService.createDetailItem(uuid, SERVICE_CHANGE_REQUEST, CatalogNames.HISTORY.getOrigin(), dto, CatalogItemDTO.class);
 
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("createdHistory", res);
@@ -367,15 +381,5 @@ public class ServiceChangeRequestService extends BaseService {
         return map;
     }
 
-    private CatalogItemDTO createDetailItem(UUID uuid, String detailIdentifier, Object createDto) {
-        return mdmApiService.createDetailItem(uuid, SERVICE_CHANGE_REQUEST, detailIdentifier, createDto, CatalogItemDTO.class);
-    }
 
-    private CatalogItemDTO updateDetailItem(UUID parentUuid, UUID uuid, String detailIdentifier, Object updateDto) {
-        return mdmApiService.updateDetailItem(parentUuid, uuid, SERVICE_CHANGE_REQUEST, detailIdentifier, updateDto, CatalogItemDTO.class);
-    }
-
-    private void deleteDetailItem(UUID parentUuid, UUID uuid, String detailIdentifier) {
-        mdmApiService.deleteDetailItem(parentUuid, uuid, SERVICE_CHANGE_REQUEST, detailIdentifier);
-    }
 }

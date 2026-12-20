@@ -10,10 +10,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import ru.seventech.service.requests.dto.OrgDto;
-import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
+import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestCommonDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
-import ru.seventech.service.requests.dto.mdm.PageResponse;
-import ru.seventech.service.requests.dto.service.ServiceSearchDto;
+import ru.seventech.service.requests.dto.api.PageResponse;
+import ru.seventech.service.requests.dto.service.ServiceCommonDto;
 import ru.seventech.service.requests.dto.service.fields.PortalEku;
 import ru.seventech.service.requests.service.mdm.SearchService;
 
@@ -81,12 +81,12 @@ public class FilterService {
      */
     private List<OrgDto> searchOrgInService(String orgCaption) {
         HashMap<String, Object> filter = buildServiceFilter(orgCaption);
-        PageResponse<ServiceSearchDto> response = searchService.searchServices(filter, Pageable.ofSize(50),
-                ServiceSearchDto.class, 1, 0);
+        PageResponse<ServiceCommonDto> response = searchService.searchServices(filter, Pageable.ofSize(50),
+                ServiceCommonDto.class, 1, 0);
 
         return new ArrayList<>(
                 response.getContent().stream()
-                        .map(ServiceSearchDto::getOrgId)
+                        .map(ServiceCommonDto::getOrgId)
                         .collect(Collectors.toMap(
                                 OrgDto::getUuid,
                                 Function.identity(),
@@ -134,15 +134,15 @@ public class FilterService {
      */
     private List<OrgDto> getAllOrgsFromServiceChangeReq() {
         HashMap<String, Object> filter = buildServiceChangeReqFilter();
-        PageResponse<ServiceChangeRequestSimpleDto> searchRes = searchService.searchServiceChangeRequest(
-                filter, Pageable.ofSize(250), ServiceChangeRequestSimpleDto.class, 2, 0
+        PageResponse<ServiceChangeRequestCommonDto> searchRes = searchService.searchServiceChangeRequest(
+                filter, Pageable.ofSize(250), ServiceChangeRequestCommonDto.class, 2, 0
         );
 
-        List<ServiceChangeRequestSimpleDto> response = new ArrayList<>(searchRes.getContent());
+        List<ServiceChangeRequestCommonDto> response = new ArrayList<>(searchRes.getContent());
 
         for (int i = 1; i < searchRes.getTotalPages(); i++) {
             searchRes = searchService.searchServiceChangeRequest(
-                    filter, PageRequest.of(i, 250), ServiceChangeRequestSimpleDto.class, 2, 0
+                    filter, PageRequest.of(i, 250), ServiceChangeRequestCommonDto.class, 2, 0
             );
             response.addAll(searchRes.getContent());
         }

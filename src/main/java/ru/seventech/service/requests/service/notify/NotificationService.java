@@ -13,7 +13,6 @@ import org.springframework.web.client.RestTemplate;
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
 import ru.seventech.service.requests.dto.NoticeTemplate;
 import ru.seventech.service.requests.service.BaseService;
-import ru.seventech.service.requests.service.PlaceholderRenderer;
 import ru.seventech.service.requests.service.mdm.SearchService;
 
 import java.net.URI;

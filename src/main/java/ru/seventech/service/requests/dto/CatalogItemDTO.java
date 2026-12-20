@@ -1,7 +1,6 @@
-package ru.seventech.service.requests.dto.mdm;
+package ru.seventech.service.requests.dto;
 
 import lombok.NoArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import ru.seventech.service.requests.dto.annotation.Uuidable;
 
 import java.util.HashMap;

@@ -1,4 +1,4 @@
-package ru.seventech.service.requests.dto;
+package ru.seventech.service.requests.dto.service_change_request.fields;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;

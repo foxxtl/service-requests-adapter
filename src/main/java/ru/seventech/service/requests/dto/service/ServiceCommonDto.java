@@ -8,9 +8,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ru.seventech.service.requests.dto.OrgDto;
-import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
 import ru.seventech.service.requests.dto.annotation.NotFetch;
 import ru.seventech.service.requests.dto.annotation.Uuidable;
+import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestCommonDto;
 
 import java.time.LocalDate;
 import java.util.Objects;
@@ -21,7 +21,7 @@ import java.util.UUID;
 @Schema(description = "DTO справочника service")
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ServiceSearchDto implements Uuidable {
+public class ServiceCommonDto implements Uuidable {
 
     private UUID uuid;
 
@@ -39,13 +39,13 @@ public class ServiceSearchDto implements Uuidable {
     // ссылка
     private OrgDto orgId;
 
-    public ServiceSearchDto(UUID uuid) {
+    public ServiceCommonDto(UUID uuid) {
         this.uuid = uuid;
     }
 
     @NotFetch
     @Schema(description = "Данные по связанной записи service_change_request")
-    private ServiceChangeRequestSimpleDto serviceChangeRequest;
+    private ServiceChangeRequestCommonDto serviceChangeRequest;
 
     @NotFetch
     @Schema(description = "Данные по связанной записи service_req_add_values")

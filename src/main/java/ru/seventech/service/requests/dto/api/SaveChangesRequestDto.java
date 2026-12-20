@@ -1,18 +1,15 @@
-package ru.seventech.service.requests.dto;
+package ru.seventech.service.requests.dto.api;
 
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 import ru.seventech.service.requests.dto.service.ServiceDto;
 
-import java.util.List;
-
 @Getter
 @Setter
-public class SaveChangesDto {
+public class SaveChangesRequestDto {
 
-    @NotNull
+
     private ServiceDto oldValue;
 
     @NotNull

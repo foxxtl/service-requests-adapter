@@ -1,4 +1,4 @@
-package ru.seventech.service.requests.dto;
+package ru.seventech.service.requests.dto.service_change_request.detail;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotNull;
@@ -6,8 +6,10 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import ru.seventech.service.requests.dto.api.HistoryRequestDto;
+import ru.seventech.service.requests.dto.service_change_request.fields.ServiceRequestStatusDto;
 import ru.seventech.service.requests.dto.annotation.Uuidable;
-import ru.seventech.service.requests.dto.mdm.CatalogItemDTO;
+import ru.seventech.service.requests.dto.CatalogItemDTO;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;

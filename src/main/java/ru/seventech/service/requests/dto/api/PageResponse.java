@@ -1,4 +1,4 @@
-package ru.seventech.service.requests.dto.mdm;
+package ru.seventech.service.requests.dto.api;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;

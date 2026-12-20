@@ -15,6 +15,7 @@ import ru.seventech.service.requests.dto.service.detail.LegalReasonServEKU;
 import ru.seventech.service.requests.dto.service.detail.RegionServEKU;
 import ru.seventech.service.requests.dto.service.detail.WayApplicationEKU;
 import ru.seventech.service.requests.dto.service.detail.WayResultEKU;
+import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestDto;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +24,7 @@ import java.util.List;
 @Setter
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Schema(description = "DTO справочника service")
-public class ServiceDto extends ServiceSearchDto {
+public class ServiceDto extends ServiceCommonDto {
 
     private String caption;
     private String name;

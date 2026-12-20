@@ -1,4 +1,4 @@
-package ru.seventech.service.requests.service;
+package ru.seventech.service.requests.service.report;
 
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.Row;
@@ -7,12 +7,12 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ru.seventech.basetemplate.error.CustomMessageException;
-import ru.seventech.service.requests.dto.ItemSearchRequestDto;
-import ru.seventech.service.requests.dto.ServiceChangeRequestSimpleDto;
+import ru.seventech.service.requests.dto.api.ItemSearchRequestDto;
+import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestCommonDto;
 import ru.seventech.service.requests.dto.enums.ReportCatalogType;
-import ru.seventech.service.requests.dto.service.ServiceChangeRequestDto;
+import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestDto;
 import ru.seventech.service.requests.dto.service.ServiceReqAddValuesDto;
-import ru.seventech.service.requests.dto.service.ServiceSearchDto;
+import ru.seventech.service.requests.dto.service.ServiceCommonDto;
 import ru.seventech.service.requests.dto.service.fields.PortalEku;
 import ru.seventech.service.requests.service.request.ServiceChangeRequestService;
 import ru.seventech.service.requests.service.request.ServiceResearchService;
@@ -60,9 +60,9 @@ public class ReportService extends ReportUtilService {
 
     private void fillServiceSheet(Sheet sheet, ItemSearchRequestDto requestDTO, Pageable pageable) {
         int rowIndex = 1;
-        List<ServiceSearchDto> serviceList = serviceResearchService.search(requestDTO, pageable).getContent();
+        List<ServiceCommonDto> serviceList = serviceResearchService.search(requestDTO, pageable).getContent();
 
-        for (ServiceSearchDto service : serviceList) {
+        for (ServiceCommonDto service : serviceList) {
             int cellIndex = 0;
             Row row = sheet.createRow(rowIndex++);
 
@@ -71,7 +71,7 @@ public class ReportService extends ReportUtilService {
             row.createCell(cellIndex++).setCellValue(getStringValue(PortalEku.valueFromId(service.getPublicPortalEKU())));
             row.createCell(cellIndex++).setCellValue(getStringValue(service.getOrgCaption()));
 
-            ServiceChangeRequestSimpleDto serviceChangeRequest = Objects.nonNull(service.getServiceChangeRequest()) ? service.getServiceChangeRequest() : new ServiceChangeRequestDto();
+            ServiceChangeRequestCommonDto serviceChangeRequest = Objects.nonNull(service.getServiceChangeRequest()) ? service.getServiceChangeRequest() : new ServiceChangeRequestDto();
             ServiceReqAddValuesDto reqAddValuesDto = Objects.nonNull(service.getServiceReqAddValues()) ? service.getServiceReqAddValues() : new ServiceReqAddValuesDto();
 
             row.createCell(cellIndex++).setCellValue(dateToString(serviceChangeRequest.getCreateDate()));
@@ -82,9 +82,9 @@ public class ReportService extends ReportUtilService {
 
     private void fillServiceChangeReqSheet(Sheet sheet, ItemSearchRequestDto requestDTO, Pageable pageable) {
         int rowIndex = 1;
-        List<ServiceChangeRequestSimpleDto> changeReqList = serviceChangeRequestService.search(requestDTO.getChangeRequestFilter(), pageable).getContent();
+        List<ServiceChangeRequestCommonDto> changeReqList = serviceChangeRequestService.search(requestDTO.getChangeRequestFilter(), pageable).getContent();
 
-        for (ServiceChangeRequestSimpleDto serviceChangeRequest : changeReqList) {
+        for (ServiceChangeRequestCommonDto serviceChangeRequest : changeReqList) {
             int cellIndex = 0;
             Row row = sheet.createRow(rowIndex++);
             row.createCell(cellIndex++).setCellValue(getStringValue(serviceChangeRequest.getRequestNumber()));
