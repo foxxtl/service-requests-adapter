@@ -8,13 +8,11 @@ import java.util.UUID;
 
 @Getter
 @Setter
-public class HistoryRequestDto {
+public class CommentRequestDto {
 
     private UUID document;
 
-    private String comment;
-
     @NotBlank
-    private String statusCode;
+    private String comment;
 
 }

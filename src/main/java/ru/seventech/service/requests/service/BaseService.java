@@ -105,7 +105,7 @@ public abstract class BaseService {
     /**
      * Если пользователь не обладает одной из ролей, он получает доступ только к записям своей организации
      */
-    public boolean requiredUserOrgFilter() {
+    public boolean isServiceProvider() {
         UserInfo userInfo = getCurrentUserOnline();
         return userInfo.hasAnyRole(List.of("service_req_provider"));
     }

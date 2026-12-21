@@ -38,6 +38,9 @@ public class MdmApiService extends BaseService {
     @Value("${mdm-adapter.catalog-item-url-v2}")
     private String itemPath;
 
+    @Value("${mdm-adapter.catalog-item-version-url-v2}")
+    private String itemVersionPath;
+
     @Value("${mdm-adapter.catalog-item}")
     private String catalogItemPathV1;
 
@@ -80,6 +83,15 @@ public class MdmApiService extends BaseService {
     public <T> T getCatalogItem(String catalogIdentifier, UUID uuid, Class<T> clazz, int deepRefs, int deepDetails) {
         URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + itemPath,
                 ImmutableMap.of("catalogIdentifier", catalogIdentifier, "uuid", uuid)
+        );
+        List<Object> fetchFields = fetchFilterConverter.convert(clazz, deepRefs, deepDetails);
+        Map<String, Object> requestBody = Map.of("fetchFields", fetchFields);
+        return entityAction(requestBody, expand, HttpMethod.POST, headers(true), clazz);
+    }
+
+    public <T> T getCatalogItemByVersion(String catalogIdentifier, UUID uuid, int versionId, Class<T> clazz, int deepRefs, int deepDetails) {
+        URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + itemVersionPath,
+                ImmutableMap.of("catalogIdentifier", catalogIdentifier, "uuid", uuid, "versionId", versionId)
         );
         List<Object> fetchFields = fetchFilterConverter.convert(clazz, deepRefs, deepDetails);
         Map<String, Object> requestBody = Map.of("fetchFields", fetchFields);

@@ -10,7 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import ru.seventech.service.requests.dto.OrgDto;
-import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestCommonDto;
+import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.api.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceCommonDto;
@@ -134,15 +134,15 @@ public class FilterService {
      */
     private List<OrgDto> getAllOrgsFromServiceChangeReq() {
         HashMap<String, Object> filter = buildServiceChangeReqFilter();
-        PageResponse<ServiceChangeRequestCommonDto> searchRes = searchService.searchServiceChangeRequest(
-                filter, Pageable.ofSize(250), ServiceChangeRequestCommonDto.class, 2, 0
+        PageResponse<ServiceChangeRequestDto> searchRes = searchService.searchServiceChangeRequest(
+                filter, Pageable.ofSize(250),  2, 0
         );
 
-        List<ServiceChangeRequestCommonDto> response = new ArrayList<>(searchRes.getContent());
+        List<ServiceChangeRequestDto> response = new ArrayList<>(searchRes.getContent());
 
         for (int i = 1; i < searchRes.getTotalPages(); i++) {
             searchRes = searchService.searchServiceChangeRequest(
-                    filter, PageRequest.of(i, 250), ServiceChangeRequestCommonDto.class, 2, 0
+                    filter, PageRequest.of(i, 250),  2, 0
             );
             response.addAll(searchRes.getContent());
         }

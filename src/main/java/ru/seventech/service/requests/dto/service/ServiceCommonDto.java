@@ -10,7 +10,7 @@ import lombok.Setter;
 import ru.seventech.service.requests.dto.OrgDto;
 import ru.seventech.service.requests.dto.annotation.NotFetch;
 import ru.seventech.service.requests.dto.annotation.Uuidable;
-import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestCommonDto;
+import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestDto;
 
 import java.time.LocalDate;
 import java.util.Objects;
@@ -45,7 +45,7 @@ public class ServiceCommonDto implements Uuidable {
 
     @NotFetch
     @Schema(description = "Данные по связанной записи service_change_request")
-    private ServiceChangeRequestCommonDto serviceChangeRequest;
+    private ServiceChangeRequestDto serviceChangeRequest;
 
     @NotFetch
     @Schema(description = "Данные по связанной записи service_req_add_values")

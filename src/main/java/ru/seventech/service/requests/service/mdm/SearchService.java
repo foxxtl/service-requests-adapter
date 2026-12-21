@@ -9,13 +9,13 @@ import ru.seventech.basetemplate.error.NotFoundException;
 import ru.seventech.service.requests.dto.NoticeTemplate;
 import ru.seventech.service.requests.dto.ProviderArmSettingsDto;
 import ru.seventech.service.requests.dto.ServiceActionLogDto;
-import ru.seventech.service.requests.dto.service_change_request.detail.ServiceChangesDto;
 import ru.seventech.service.requests.dto.ServiceLabelMappingDto;
-import ru.seventech.service.requests.dto.service_change_request.fields.ServiceRequestStatusDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
-import ru.seventech.service.requests.dto.enums.CatalogNames;
 import ru.seventech.service.requests.dto.api.PageResponse;
+import ru.seventech.service.requests.dto.enums.CatalogNames;
 import ru.seventech.service.requests.dto.service.ServiceReqAddValuesDto;
+import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestDto;
+import ru.seventech.service.requests.dto.service_change_request.fields.ServiceRequestStatusDto;
 
 import java.util.List;
 import java.util.Map;
@@ -38,26 +38,30 @@ public class SearchService {
         return mdmApiService.getCatalogItem(CatalogNames.SERVICE.getOrigin(), uuid, responseType, deepRefs, deepDetails);
     }
 
-    public <T> PageResponse<T> searchServiceChangeRequest(Map<String, Object> filter, Pageable pageable, Class<T> responseType, int deepRefs, int deepDetails) {
-        return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), filter, pageable, responseType, deepRefs, deepDetails);
+    public <T> T getServiceItemByVersion(UUID uuid, int versionId, Class<T> responseType, int deepRefs, int deepDetails) {
+        return mdmApiService.getCatalogItemByVersion(CatalogNames.SERVICE.getOrigin(), uuid, versionId, responseType, deepRefs, deepDetails);
     }
 
-    public <T> T getServiceChangeRequestItem(UUID uuid, Class<T> responseType, int deepRefs, int deepDetails) {
-        return mdmApiService.getCatalogItem(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), uuid, responseType, deepRefs, deepDetails);
+    public PageResponse<ServiceChangeRequestDto> searchServiceChangeRequest(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
+        return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), filter, pageable, ServiceChangeRequestDto.class, deepRefs, deepDetails);
     }
 
-    public PageResponse<ServiceChangesDto> getServiceChanges(UUID uuid, Pageable pageable, int deepRefs, int deepDetails) {
+    public ServiceChangeRequestDto getServiceChangeRequestItem(UUID uuid, int deepRefs, int deepDetails) {
+        return mdmApiService.getCatalogItem(CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(), uuid, ServiceChangeRequestDto.class, deepRefs, deepDetails);
+    }
+
+    public <T> PageResponse<T> getServiceChangeReqDetail(UUID uuid, String detailIdentifier, Pageable pageable, Class<T> responseType, int deepRefs, int deepDetails) {
         return mdmApiService.getAllDetailItems(uuid, CatalogNames.SERVICE_CHANGE_REQUEST.getOrigin(),
-                CatalogNames.SERVICE_CHANGES.getOrigin(), pageable, ServiceChangesDto.class, deepRefs, deepDetails);
+                detailIdentifier, pageable, responseType, deepRefs, deepDetails);
     }
 
     public PageResponse<ServiceRequestStatusDto> searchServiceReqStatuses(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
         return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_REQUEST_STATUSES.getOrigin(), filter, pageable, ServiceRequestStatusDto.class, deepRefs, deepDetails);
     }
 
-    public ServiceRequestStatusDto getServiceReqStatus(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
-        List<ServiceRequestStatusDto> statuses =  mdmApiService.searchCatalogItems(CatalogNames.SERVICE_REQUEST_STATUSES.getOrigin(),
-                filter, pageable, ServiceRequestStatusDto.class, deepRefs, deepDetails).getContent();
+    public ServiceRequestStatusDto getServiceReqStatus(Map<String, Object> filter) {
+        List<ServiceRequestStatusDto> statuses = mdmApiService.searchCatalogItems(CatalogNames.SERVICE_REQUEST_STATUSES.getOrigin(),
+                filter, Pageable.ofSize(1), ServiceRequestStatusDto.class, 0, 0).getContent();
         return getFirstOrThrowEx(statuses, () -> new NotFoundException("В справочнике service_request_statuses не найден статус по фильтру: ", filter.toString()));
     }
 

@@ -50,6 +50,7 @@ pass-error-trace: true
 mdm-adapter:
   catalog-items-search-url-v2: /api/v2/catalogs/{catalogIdentifier}/items/search
   catalog-item-url-v2: /api/v2/catalogs/{catalogIdentifier}/items/{uuid}
+  catalog-item-version-url-v2: /api/v2/catalogs/{catalogIdentifier}/items/{uuid}/history/{versionId}
   catalog-item: /api/v1/catalogs/{catalogIdentifier}/items/{uuid}
   catalog-item-create: /api/v1/catalogs/{catalogIdentifier}/items
   catalog-item-detail-create: /api/v1/catalogs/{catalogIdentifier}/detail/{detailIdentifier}/{parentUuid}/items
