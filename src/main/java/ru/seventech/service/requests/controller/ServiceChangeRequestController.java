@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -54,21 +55,21 @@ public class ServiceChangeRequestController {
     }
 
 
-    @PostMapping("/{uuid}/save-changes")
+    @PutMapping("/{uuid}/save-changes")
     @Operation(summary = "Сохранение изменений")
     public ResponseEntity<HttpStatus> saveChanges(@PathVariable UUID uuid, @RequestBody ServiceDto newServiceDto) {
         serviceChangeRequestServiceImpl.saveChanges(uuid, newServiceDto);
         return ResponseEntity.ok(HttpStatus.OK);
     }
     
-    @PostMapping("/{uuid}/save-history")
+    @PutMapping("/{uuid}/save-history")
     @Operation(summary = "Изменить статус запроса")
     public ResponseEntity<HttpStatus> changeStatus(@PathVariable UUID uuid, @RequestBody Map<String, String> requestBody) {
         serviceChangeRequestServiceImpl.changeStatus(uuid, requestBody.get("statusCode"));
         return ResponseEntity.ok(HttpStatus.OK);
     }
 
-    @PostMapping("/{uuid}/comment")
+    @PutMapping("/{uuid}/comment")
     @Operation(summary = "Метод создания/изменения комментария запроса")
     public ResponseEntity<HttpStatus> processComment(@PathVariable UUID uuid, @RequestBody @Valid CommentRequestDto requestDto) {
         serviceChangeRequestServiceImpl.processComment(uuid, requestDto);
