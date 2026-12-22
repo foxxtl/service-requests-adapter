@@ -57,23 +57,23 @@ public class ServiceChangeRequestController {
 
     @PutMapping("/{uuid}/save-changes")
     @Operation(summary = "Сохранение изменений")
-    public ResponseEntity<HttpStatus> saveChanges(@PathVariable UUID uuid, @RequestBody ServiceDto newServiceDto) {
+    public ResponseEntity<Void> saveChanges(@PathVariable UUID uuid, @RequestBody ServiceDto newServiceDto) {
         serviceChangeRequestServiceImpl.saveChanges(uuid, newServiceDto);
-        return ResponseEntity.ok(HttpStatus.OK);
+        return ResponseEntity.ok().build();
     }
     
     @PutMapping("/{uuid}/save-history")
     @Operation(summary = "Изменить статус запроса")
-    public ResponseEntity<HttpStatus> changeStatus(@PathVariable UUID uuid, @RequestBody Map<String, String> requestBody) {
+    public ResponseEntity<Void> changeStatus(@PathVariable UUID uuid, @RequestBody Map<String, String> requestBody) {
         serviceChangeRequestServiceImpl.changeStatus(uuid, requestBody.get("statusCode"));
-        return ResponseEntity.ok(HttpStatus.OK);
+        return ResponseEntity.ok().build();
     }
 
     @PutMapping("/{uuid}/comment")
     @Operation(summary = "Метод создания/изменения комментария запроса")
-    public ResponseEntity<HttpStatus> processComment(@PathVariable UUID uuid, @RequestBody @Valid CommentRequestDto requestDto) {
+    public ResponseEntity<Void> processComment(@PathVariable UUID uuid, @RequestBody @Valid CommentRequestDto requestDto) {
         serviceChangeRequestServiceImpl.processComment(uuid, requestDto);
-        return ResponseEntity.ok(HttpStatus.OK);
+        return ResponseEntity.ok().build();
     }
 
 
