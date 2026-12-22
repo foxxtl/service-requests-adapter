@@ -114,16 +114,16 @@ public class ServiceChangeRequestServiceImpl extends BaseService implements Serv
 
     @Override
     public void processComment(UUID uuid, CommentRequestDto requestDto) {
-        boolean isProvider = isServiceProvider();
+        boolean isRecEmployee = isRecEmployee();
         Pageable pageable = PageRequest.of(0, 1, Sort.by(Sort.Order.desc("commentDate")));
         List<CommentDto> comments = searchService.getServiceChangeReqDetail(uuid, CatalogNames.COMMENTS.getOrigin(),
                 pageable, CommentDto.class, 0, 0).getContent();
 
         CommentDto lastComment = CollectionUtils.isEmpty(comments) ? null : comments.getFirst();
-        boolean shouldCreate = (Objects.isNull(lastComment)) || (isProvider != lastComment.isFromRec());
+        boolean shouldCreate = Objects.isNull(lastComment) || (isRecEmployee != lastComment.getIsFromRec());
 
         if (shouldCreate) {
-            CommentDto newComment = new CommentDto(requestDto, getUserId(), !isProvider);
+            CommentDto newComment = new CommentDto(requestDto, getUserId(), isRecEmployee);
             mdmApiService.createDetailItem(uuid, SERVICE_CHANGE_REQUEST, CatalogNames.COMMENTS.getOrigin(),
                     newComment, CatalogItemDTO.class);
         } else {

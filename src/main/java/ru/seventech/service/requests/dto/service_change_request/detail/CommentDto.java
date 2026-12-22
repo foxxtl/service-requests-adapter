@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ru.seventech.service.requests.dto.CatalogItemDTO;
+import ru.seventech.service.requests.dto.annotation.FetchFieldName;
 import ru.seventech.service.requests.dto.annotation.Uuidable;
 import ru.seventech.service.requests.dto.api.CommentRequestDto;
 
@@ -29,7 +30,8 @@ public class CommentDto implements Uuidable {
     private CatalogItemDTO userId;
 
     @NotNull
-    private boolean isFromRec;
+//    @FetchFieldName(name = "isFromRec")
+    private Boolean isFromRec;
 
     @NotNull
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ")

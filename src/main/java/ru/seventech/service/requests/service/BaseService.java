@@ -110,5 +110,10 @@ public abstract class BaseService {
         return userInfo.hasAnyRole(List.of("service_req_provider"));
     }
 
+    public boolean isRecEmployee() {
+        UserInfo userInfo = getCurrentUserOnline();
+        return userInfo.hasAnyRole(List.of("service_reg_admin", "service_reg_chief_admin"));
+    }
+
 }
 

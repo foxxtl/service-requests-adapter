@@ -53,12 +53,7 @@ public class ServiceChangeRequestController {
         return serviceChangeRequestServiceImpl.create(requestBody.get("serviceUuid"));
     }
 
-    /**
-     * Сохраняет изменения по услуге.
-     * Вариант 1 - Фронт передает объект с формы + uuid услуги. Я получаю из БД текущий объект и сравниваю
-     * Вариант 2 - Фронт передает старый и новый объект. Я сравниваю.
-     *
-     */
+
     @PostMapping("/{uuid}/save-changes")
     @Operation(summary = "Сохранение изменений")
     public ResponseEntity<HttpStatus> saveChanges(@PathVariable UUID uuid, @RequestBody ServiceDto newServiceDto) {
