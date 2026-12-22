@@ -15,6 +15,4 @@ public class CommentRequestDto {
     @NotBlank
     private String comment;
 
-    private Boolean isProvider;
-
 }

@@ -12,8 +12,13 @@ import java.util.UUID;
 public class CatalogItemDTO extends HashMap<String, Object> implements Uuidable {
 
     public UUID getUuid() {
-        UUID uuid = (UUID) get("uuid");
-        return Objects.isNull(uuid) ? null : uuid;
+        Object uuid = get("uuid");
+        if (uuid instanceof String) {
+            return UUID.fromString((String) uuid);
+        } else if (uuid instanceof UUID) {
+            return (UUID) uuid;
+        }
+        return null;
     }
 
     public CatalogItemDTO(UUID uuid) {

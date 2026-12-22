@@ -3,6 +3,7 @@ package ru.seventech.service.requests.dto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -14,6 +15,7 @@ import java.util.UUID;
 @Setter
 @JsonIgnoreProperties(ignoreUnknown = true)
 @NoArgsConstructor
+@AllArgsConstructor
 @Schema(description = "DTO справочника service_actions_log")
 public class ServiceActionLogDto {
 
@@ -26,7 +28,7 @@ public class ServiceActionLogDto {
 
     private CatalogItemDTO serviceId;
 
-    public ServiceActionLogDto (String author, String logAction, UUID serviceId) {
+    public ServiceActionLogDto(String author, String logAction, UUID serviceId) {
         this.author = author;
         this.logAction = logAction;
         this.serviceId = new CatalogItemDTO(serviceId);
