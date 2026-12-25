@@ -2,19 +2,24 @@ package ru.seventech.service.requests.service;
 
 import lombok.Getter;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.RestTemplate;
 import ru.seventech.basetemplate.dto.auth.UserInfo;
 import ru.seventech.basetemplate.util.BaseSecurityHelper;
 import ru.seventech.service.requests.dto.api.PageResponse;
 
 import java.net.URI;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 
 import static java.util.Objects.nonNull;
 
@@ -83,7 +88,7 @@ public abstract class BaseService {
         return response.getBody();
     }
 
-    public UserInfo getCurrentUserOnline() {
+    private UserInfo getCurrentUserOnline() {
         return securityHelper.getCurrentUserOnline();
     }
 
@@ -103,7 +108,7 @@ public abstract class BaseService {
     }
 
     /**
-     * Если пользователь не обладает одной из ролей, он получает доступ только к записям своей организации
+     * Пользователь имеет доступ только к записям своей организации
      */
     public boolean isServiceProvider() {
         UserInfo userInfo = getCurrentUserOnline();
@@ -113,6 +118,29 @@ public abstract class BaseService {
     public boolean isRecEmployee() {
         UserInfo userInfo = getCurrentUserOnline();
         return userInfo.hasAnyRole(List.of("service_reg_admin", "service_reg_chief_admin"));
+    }
+
+    /**
+     * Кастомный метод сортировки списка. Необходим, так как итоговый список формируется из нескольких независимых выборок.
+     *
+     * @param list               список объектов
+     * @param sort               параметры сортировки
+     * @param comparatorProvider условия сравнения полей
+     */
+    public <T> void sortResult(List<T> list, Sort sort, Function<String, Comparator<T>> comparatorProvider) {
+
+        if (CollectionUtils.isEmpty(list) || sort.isUnsorted()) {
+            return;
+        }
+
+        sort.stream()
+                .map(order -> {
+                    Comparator<T> comp = comparatorProvider.apply(order.getProperty());
+                    return (comp != null && order.isDescending()) ? comp.reversed() : comp;
+                })
+                .filter(Objects::nonNull)
+                .reduce(Comparator::thenComparing)
+                .ifPresent(list::sort);
     }
 
 }

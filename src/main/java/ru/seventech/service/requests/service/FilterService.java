@@ -160,7 +160,6 @@ public class FilterService {
         );
     }
 
-
     private HashMap<String, Object> buildServiceFilter(String caption) {
         HashMap<String, Object> filter = new HashMap<>();
         filter.put("publicPortalEKU_in", List.of(PortalEku.EDIT.getId(), PortalEku.READY.getId(), PortalEku.PUBLISH.getId()));
@@ -176,9 +175,6 @@ public class FilterService {
         return filter;
     }
 
-    /**
-     * @return фильтр для поиска записей в service_change_request
-     */
     private HashMap<String, Object> buildServiceChangeReqFilter() {
         HashMap<String, Object> filter = new HashMap<>();
         filter.put("serviceId.publicPortalEKU", PortalEku.REMOVE.getId());

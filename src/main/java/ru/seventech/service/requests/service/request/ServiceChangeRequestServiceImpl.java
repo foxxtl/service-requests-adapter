@@ -84,7 +84,7 @@ public class ServiceChangeRequestServiceImpl extends BaseService implements Serv
         }
 
         PageResponse<ServiceChangeRequestDto> result = searchService.searchServiceChangeRequest(filter, pageable, 1, 0);
-        sortResult(result.getContent(), pageable);
+        sortResult(result.getContent(), pageable.getSort(), this::getComparatorForProperty);
         serviceSearchCache.put(cacheKey, result);
         return result;
     }
@@ -219,65 +219,6 @@ public class ServiceChangeRequestServiceImpl extends BaseService implements Serv
     }
 
 
-    private HashMap<String, Object> buildFilter(Map<String, Object> serviceChangeReqFilter) {
-        HashMap<String, Object> filter = CollectionUtils.isEmpty(serviceChangeReqFilter) ? new HashMap<>() : new HashMap<>(serviceChangeReqFilter);
-        if (isServiceProvider()) {
-            filter.put("serviceId.orgId", getUserOrgId());
-        }
-        return filter;
-    }
-
-    private void sortResult(List<ServiceChangeRequestDto> serviceList, Pageable pageable) {
-        if (CollectionUtils.isEmpty(serviceList) || pageable.getSort().isUnsorted()) {
-            return;
-        }
-
-        Comparator<ServiceChangeRequestDto> comparator = null;
-
-        for (Sort.Order order : pageable.getSort()) {
-            Comparator<ServiceChangeRequestDto> currentComparator = getComparatorForProperty(order.getProperty());
-
-            if (currentComparator != null) {
-                if (order.isDescending()) {
-                    currentComparator = currentComparator.reversed();
-                }
-
-                if (comparator == null) {
-                    comparator = currentComparator;
-                } else {
-                    comparator = comparator.thenComparing(currentComparator);
-                }
-            }
-        }
-        if (comparator == null) {
-            return;
-        }
-        serviceList.sort(comparator);
-    }
-
-    private Comparator<ServiceChangeRequestDto> getComparatorForProperty(String property) {
-        return switch (property) {
-            case "requestNumber" ->
-                    Comparator.comparing(ServiceChangeRequestDto::getRequestNumber, Comparator.nullsLast(Comparator.naturalOrder()));
-            case "productName" ->
-                    Comparator.comparing((ServiceChangeRequestDto it) -> it.getServiceId().getProductName(), Comparator.nullsLast(Comparator.naturalOrder()));
-            case "productNumber" ->
-                    Comparator.comparing((ServiceChangeRequestDto it) -> it.getServiceId().getProductNumber(), Comparator.nullsLast(Comparator.naturalOrder()));
-            case "currentStatusId" ->
-                    Comparator.comparing((ServiceChangeRequestDto it) -> it.getCurrentStatusId().getCaption(), Comparator.nullsLast(Comparator.naturalOrder()));
-            case "orgId" ->
-                    Comparator.comparing((ServiceChangeRequestDto it) -> it.getServiceId().getOrgCaption(), Comparator.nullsLast(Comparator.naturalOrder()));
-            case "recEmployeeId" ->
-                    Comparator.comparing(ServiceChangeRequestDto::getRecEmployeeFullName, Comparator.nullsLast(Comparator.naturalOrder()));
-            case "createDate" ->
-                    Comparator.comparing(ServiceChangeRequestDto::getCreateDate, Comparator.nullsLast(Comparator.naturalOrder()));
-            case "finishDate" ->
-                    Comparator.comparing(ServiceChangeRequestDto::getFinishDate, Comparator.nullsLast(Comparator.naturalOrder()));
-            default -> null;
-        };
-    }
-
-
     /**
      * Сравнивает все поля двух объектов serviceDto, связанных с запросом на изменение услуги.
      *
@@ -350,6 +291,39 @@ public class ServiceChangeRequestServiceImpl extends BaseService implements Serv
     private String getStringValue(JsonNode value) {
         String res = value.isValueNode() ? value.asString() : value.toString();
         return StringUtils.hasText(res) ? res : Strings.EMPTY;
+    }
+
+    private HashMap<String, Object> buildFilter(Map<String, Object> serviceChangeReqFilter) {
+        HashMap<String, Object> filter = CollectionUtils.isEmpty(serviceChangeReqFilter) ? new HashMap<>() : new HashMap<>(serviceChangeReqFilter);
+        if (isServiceProvider()) {
+            filter.put("serviceId.orgId", getUserOrgId());
+        }
+        return filter;
+    }
+
+    /**
+     * Правила сортировки для списка запросов на изменение услуги
+     */
+    private Comparator<ServiceChangeRequestDto> getComparatorForProperty(String property) {
+        return switch (property) {
+            case "createDate" ->
+                    Comparator.comparing(ServiceChangeRequestDto::getCreateDate, Comparator.nullsLast(Comparator.naturalOrder()));
+            case "finishDate" ->
+                    Comparator.comparing(ServiceChangeRequestDto::getFinishDate, Comparator.nullsLast(Comparator.naturalOrder()));
+            case "requestNumber" ->
+                    Comparator.comparing(ServiceChangeRequestDto::getRequestNumber, Comparator.nullsLast(Comparator.naturalOrder()));
+            case "recEmployeeId" ->
+                    Comparator.comparing(ServiceChangeRequestDto::getRecEmployeeFullName, Comparator.nullsLast(Comparator.naturalOrder()));
+            case "orgId" ->
+                    Comparator.comparing((ServiceChangeRequestDto it) -> it.getServiceId().getOrgCaption(), Comparator.nullsLast(Comparator.naturalOrder()));
+            case "productName" ->
+                    Comparator.comparing((ServiceChangeRequestDto it) -> it.getServiceId().getProductName(), Comparator.nullsLast(Comparator.naturalOrder()));
+            case "productNumber" ->
+                    Comparator.comparing((ServiceChangeRequestDto it) -> it.getServiceId().getProductNumber(), Comparator.nullsLast(Comparator.naturalOrder()));
+            case "currentStatusId" ->
+                    Comparator.comparing((ServiceChangeRequestDto it) -> it.getCurrentStatusId().getCaption(), Comparator.nullsLast(Comparator.naturalOrder()));
+            default -> null;
+        };
     }
 
 }

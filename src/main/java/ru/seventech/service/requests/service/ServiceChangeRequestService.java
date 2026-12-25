@@ -37,7 +37,7 @@ public interface ServiceChangeRequestService {
 
 
     /**
-     * Метод изменяет текущий статус запроса. Логирует изменения
+     * Метод изменяет текущий статус запроса и логирует действие
      */
     void changeStatus(UUID uuid, String statusCode);
 

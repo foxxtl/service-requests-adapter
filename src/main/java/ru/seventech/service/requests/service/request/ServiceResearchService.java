@@ -6,7 +6,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -133,7 +132,7 @@ public class ServiceResearchService extends BaseService {
             saveToCache(requestDto, serviceList, pageable);
             return serviceList;
         }
-        sortResult(serviceList.getContent(), pageable);
+        sortResult(serviceList.getContent(), pageable.getSort(), this::getComparatorForProperty);
         mapReqAddValues(serviceList.getContent(), reqAddValuesList);
         serviceList.getContent().forEach(service -> service.setServiceChangeRequest(serviceChangeRequestMap.get(service.getUuid())));
         saveToCache(requestDto, serviceList, pageable);
@@ -222,50 +221,25 @@ public class ServiceResearchService extends BaseService {
 //        serviceDto.setServiceActionsLog(serviceActionLog);
     }
 
-    private void sortResult(List<ServiceCommonDto> serviceList, Pageable pageable) {
-        if (CollectionUtils.isEmpty(serviceList) || pageable.getSort().isUnsorted()) {
-            return;
-        }
-
-        Comparator<ServiceCommonDto> comparator = null;
-
-        for (Sort.Order order : pageable.getSort()) {
-            Comparator<ServiceCommonDto> currentComparator = getComparatorForProperty(order.getProperty());
-
-            if (currentComparator != null) {
-                if (order.isDescending()) {
-                    currentComparator = currentComparator.reversed();
-                }
-
-                if (comparator == null) {
-                    comparator = currentComparator;
-                } else {
-                    comparator = comparator.thenComparing(currentComparator);
-                }
-            }
-        }
-        if (comparator == null) {
-            return;
-        }
-        serviceList.sort(comparator);
-    }
-
+    /**
+     * Правила сортировки для списка услуг
+     */
     private Comparator<ServiceCommonDto> getComparatorForProperty(String property) {
         return switch (property) {
+            case "orgId" ->
+                    Comparator.comparing(ServiceCommonDto::getOrgCaption, Comparator.nullsLast(Comparator.naturalOrder()));
             case "productName" ->
                     Comparator.comparing(ServiceCommonDto::getProductName, Comparator.nullsLast(Comparator.naturalOrder()));
             case "productNumber" ->
                     Comparator.comparing(ServiceCommonDto::getProductNumber, Comparator.nullsLast(Comparator.naturalOrder()));
-            case "orgId" ->
-                    Comparator.comparing(ServiceCommonDto::getOrgCaption, Comparator.nullsLast(Comparator.naturalOrder()));
             case "noticeSendDate" ->
                     Comparator.comparing(ServiceCommonDto::getNoticeSendDate, Comparator.nullsLast(Comparator.naturalOrder()));
+            case "recEmployeeId" ->
+                    Comparator.comparing(ServiceCommonDto::getRecEmployeeFullName, Comparator.nullsLast(Comparator.naturalOrder()));
             case "serviceActualizeDate" ->
                     Comparator.comparing(ServiceCommonDto::getServiceActualizeDate, Comparator.nullsLast(Comparator.naturalOrder()));
             case "currentStatusId" ->
                     Comparator.comparing(ServiceCommonDto::getServiceRequestStatus, Comparator.nullsLast(Comparator.naturalOrder()));
-            case "recEmployeeId" ->
-                    Comparator.comparing(ServiceCommonDto::getRecEmployeeFullName, Comparator.nullsLast(Comparator.naturalOrder()));
             default -> null;
         };
     }

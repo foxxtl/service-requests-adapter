@@ -5,7 +5,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,12 +13,12 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import ru.seventech.service.requests.dto.api.CommentRequestDto;
-import ru.seventech.service.requests.dto.api.ServiceChangeRequestFilterDto;
-import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestDto;
 import ru.seventech.service.requests.dto.CatalogItemDTO;
+import ru.seventech.service.requests.dto.api.CommentRequestDto;
 import ru.seventech.service.requests.dto.api.PageResponse;
+import ru.seventech.service.requests.dto.api.ServiceChangeRequestFilterDto;
 import ru.seventech.service.requests.dto.service.ServiceDto;
+import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestDto;
 import ru.seventech.service.requests.service.request.ServiceChangeRequestServiceImpl;
 
 import java.util.Map;
@@ -54,14 +53,13 @@ public class ServiceChangeRequestController {
         return serviceChangeRequestServiceImpl.create(requestBody.get("serviceUuid"));
     }
 
-
     @PutMapping("/{uuid}/save-changes")
     @Operation(summary = "Сохранение изменений")
     public ResponseEntity<Void> saveChanges(@PathVariable UUID uuid, @RequestBody ServiceDto newServiceDto) {
         serviceChangeRequestServiceImpl.saveChanges(uuid, newServiceDto);
         return ResponseEntity.ok().build();
     }
-    
+
     @PutMapping("/{uuid}/save-history")
     @Operation(summary = "Изменить статус запроса")
     public ResponseEntity<Void> changeStatus(@PathVariable UUID uuid, @RequestBody Map<String, String> requestBody) {
@@ -70,12 +68,11 @@ public class ServiceChangeRequestController {
     }
 
     @PutMapping("/{uuid}/comment")
-    @Operation(summary = "Метод создания/изменения комментария запроса")
+    @Operation(summary = "Создание/изменение комментария запроса")
     public ResponseEntity<Void> processComment(@PathVariable UUID uuid, @RequestBody @Valid CommentRequestDto requestDto) {
         serviceChangeRequestServiceImpl.processComment(uuid, requestDto);
         return ResponseEntity.ok().build();
     }
-
 
 
 }
