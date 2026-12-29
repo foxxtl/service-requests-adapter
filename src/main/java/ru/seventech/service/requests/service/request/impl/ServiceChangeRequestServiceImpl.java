@@ -1,4 +1,4 @@
-package ru.seventech.service.requests.service.request;
+package ru.seventech.service.requests.service.request.impl;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -31,9 +31,9 @@ import ru.seventech.service.requests.dto.service_change_request.detail.HistoryDt
 import ru.seventech.service.requests.dto.service_change_request.detail.ServiceChangeDto;
 import ru.seventech.service.requests.dto.service_change_request.fields.ServiceRequestStatusDto;
 import ru.seventech.service.requests.service.BaseService;
-import ru.seventech.service.requests.service.ServiceChangeRequestService;
 import ru.seventech.service.requests.service.mdm.MdmApiService;
 import ru.seventech.service.requests.service.mdm.SearchService;
+import ru.seventech.service.requests.service.request.ServiceChangeRequestService;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;

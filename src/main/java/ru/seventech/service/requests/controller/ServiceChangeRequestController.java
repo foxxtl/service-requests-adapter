@@ -19,7 +19,7 @@ import ru.seventech.service.requests.dto.api.PageResponse;
 import ru.seventech.service.requests.dto.api.ServiceChangeRequestFilterDto;
 import ru.seventech.service.requests.dto.service.ServiceDto;
 import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestDto;
-import ru.seventech.service.requests.service.request.ServiceChangeRequestServiceImpl;
+import ru.seventech.service.requests.service.request.ServiceChangeRequestService;
 
 import java.util.Map;
 import java.util.UUID;
@@ -30,7 +30,7 @@ import java.util.UUID;
 //@PreAuthorize("@baseSecurityHelper.getCurrentUserOnline().hasAnyRole({'service_reg_admin','service_reg_chief_admin','service_req_provider'})")
 public class ServiceChangeRequestController {
 
-    private final ServiceChangeRequestServiceImpl serviceChangeRequestServiceImpl;
+    private final ServiceChangeRequestService serviceChangeRequestServiceImpl;
 
     //TODO: лишние атрибуты ответа orgProviderId, sendToRecDate
     @PostMapping("/search")

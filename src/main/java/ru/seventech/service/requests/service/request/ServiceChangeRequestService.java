@@ -1,4 +1,4 @@
-package ru.seventech.service.requests.service;
+package ru.seventech.service.requests.service.request;
 
 import org.springframework.data.domain.Pageable;
 import ru.seventech.service.requests.dto.CatalogItemDTO;

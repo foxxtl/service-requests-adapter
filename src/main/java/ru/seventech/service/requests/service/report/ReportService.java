@@ -13,8 +13,8 @@ import ru.seventech.service.requests.dto.enums.ReportCatalogType;
 import ru.seventech.service.requests.dto.service.ServiceReqAddValuesDto;
 import ru.seventech.service.requests.dto.service.ServiceCommonDto;
 import ru.seventech.service.requests.dto.service.fields.PortalEku;
-import ru.seventech.service.requests.service.request.ServiceChangeRequestServiceImpl;
-import ru.seventech.service.requests.service.request.ServiceResearchService;
+import ru.seventech.service.requests.service.request.impl.ServiceChangeRequestServiceImpl;
+import ru.seventech.service.requests.service.request.ServiceResearchServiceImpl;
 
 import java.io.ByteArrayOutputStream;
 import java.util.List;
@@ -24,7 +24,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class ReportService extends ReportUtilService {
 
-    private final ServiceResearchService serviceResearchService;
+    private final ServiceResearchServiceImpl serviceResearchServiceImpl;
     private final ServiceChangeRequestServiceImpl serviceChangeRequestServiceImpl;
 
     public byte[] createXlsReport(ItemSearchRequestDto requestDTO, ReportCatalogType type, Pageable pageable) {
@@ -59,7 +59,7 @@ public class ReportService extends ReportUtilService {
 
     private void fillServiceSheet(Sheet sheet, ItemSearchRequestDto requestDTO, Pageable pageable) {
         int rowIndex = 1;
-        List<ServiceCommonDto> serviceList = serviceResearchService.search(requestDTO, pageable).getContent();
+        List<ServiceCommonDto> serviceList = serviceResearchServiceImpl.search(requestDTO, pageable).getContent();
 
         for (ServiceCommonDto service : serviceList) {
             int cellIndex = 0;

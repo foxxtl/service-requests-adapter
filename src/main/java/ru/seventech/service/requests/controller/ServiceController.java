@@ -20,6 +20,7 @@ import ru.seventech.service.requests.dto.service.ServiceDto;
 import ru.seventech.service.requests.dto.service.ServiceCommonDto;
 import ru.seventech.service.requests.service.notify.NoticeRequestService;
 import ru.seventech.service.requests.service.request.ServiceResearchService;
+import ru.seventech.service.requests.service.request.ServiceResearchServiceImpl;
 
 import java.util.UUID;
 
