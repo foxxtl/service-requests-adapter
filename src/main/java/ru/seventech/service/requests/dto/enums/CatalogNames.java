@@ -16,6 +16,7 @@ public enum CatalogNames {
     HISTORY("history"),
     COMMENTS("comments"),
     SERVICE_ACTION_LOG("service_actions_log"),
+    QUESTIONNAIRE("questionnaire"),
     SERVICE_LABEL_MAPPING("service_label_mapping"),
     SERVICE_REQUEST_STATUSES("service_request_statuses"),
     SERVICE_REQ_ADD_VALUES("service_req_add_values");

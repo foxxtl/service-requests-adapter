@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import ru.seventech.basetemplate.error.NotFoundException;
+import ru.seventech.service.requests.dto.CatalogItemDTO;
 import ru.seventech.service.requests.dto.NoticeTemplate;
 import ru.seventech.service.requests.dto.ProviderArmSettingsDto;
 import ru.seventech.service.requests.dto.ServiceActionLogDto;
@@ -57,6 +58,14 @@ public class SearchService {
 
     public PageResponse<ServiceRequestStatusDto> searchServiceReqStatuses(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
         return mdmApiService.searchCatalogItems(CatalogNames.SERVICE_REQUEST_STATUSES.getOrigin(), filter, pageable, ServiceRequestStatusDto.class, deepRefs, deepDetails);
+    }
+
+    public PageResponse<CatalogItemDTO> searchQuestionnaire(Map<String, Object> filter, Pageable pageable, int deepRefs, int deepDetails) {
+        return mdmApiService.searchCatalogItems(CatalogNames.QUESTIONNAIRE.getOrigin(), filter, pageable, CatalogItemDTO.class, deepRefs, deepDetails);
+    }
+
+    public CatalogItemDTO getQuestionnaireItem(UUID uuid, int deepRefs, int deepDetails) {
+        return mdmApiService.getCatalogItem(CatalogNames.QUESTIONNAIRE.getOrigin(), uuid, CatalogItemDTO.class, deepRefs, deepDetails);
     }
 
     public ServiceRequestStatusDto getServiceReqStatus(Map<String, Object> filter) {

@@ -98,7 +98,7 @@ public class MdmApiService extends BaseService {
         return entityAction(requestBody, expand, HttpMethod.POST, headers(true), clazz);
     }
 
-    public <T> T updateCatalogItem( UUID uuid, String catalogIdentifier, Object updateDto, Class<T> clazz) {
+    public <T> T updateCatalogItem(UUID uuid, String catalogIdentifier, Object updateDto, Class<T> clazz) {
         URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + catalogItemPathV1,
                 ImmutableMap.of("catalogIdentifier", catalogIdentifier, "uuid", uuid));
 
@@ -157,6 +157,13 @@ public class MdmApiService extends BaseService {
         Map<String, Object> requestBody = Map.of("fields", createDto);
 
         return entityAction(requestBody, expand, HttpMethod.PUT, headers(true), clazz);
+    }
+
+    public void deleteCatalogItem(UUID uuid, String catalogIdentifier) {
+        URI expand = getRest().getUriTemplateHandler().expand(mdmAdapterServiceUrl + catalogItemPathV1,
+                ImmutableMap.of("catalogIdentifier", catalogIdentifier, "uuid", uuid));
+
+        entityAction(Map.of(), expand, HttpMethod.DELETE, headers(true), ResponseEntity.class);
     }
 
     public void deleteDetailItem(UUID parentUuid, UUID uuid, String catalogIdentifier, String detailIdentifier) {

@@ -55,6 +55,9 @@ mdm-adapter:
   base-url: https://lk.t.exportcenter.ru/mdm-adapter
 #  base-url: http://mdm-api-adapter.integration-dev.d.exportcenter.ru/mdm-adapter
 
+mediafile-service:
+  base-url: https://lk.t.exportcenter.ru/mediafile-service
+
 notify-api-adapter:
   base-url: https://lk.t.exportcenter.ru/notify-adapter/
 

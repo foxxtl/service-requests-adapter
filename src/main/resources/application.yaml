@@ -57,6 +57,19 @@ mdm-adapter:
   catalog-item-detail-update: /api/v1/catalogs/{catalogIdentifier}/detail/{detailIdentifier}/{parentUuid}/items/{uuid}
   catalog-item-get-detail-items: /api/v2/catalogs/{catalogIdentifier}/detail/{detailIdentifier}/{parentUuid}/items
 
+mediafile-service:
+  link-generate: /api/v1/media/link-generate
+  download: /api/v1/media/download/{uuid}
+  meta: /api/v1/media/{uuid}/meta
+  change-status: /api/v1/media/{uuid}/link
+  delete: /api/v1/media/{uuid}
+
+
+files:
+  restrictions:
+    max-size: 100
+
+
 notify-api-adapter:
   notify-url: api/v2/notify
 
