@@ -1,7 +1,6 @@
 package ru.seventech.service.requests.service.mdm;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -24,7 +23,6 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SearchService {
@@ -103,10 +101,10 @@ public class SearchService {
     }
 
     private <T> T getFirstOrThrowEx(List<T> response, Supplier<? extends RuntimeException> exceptionSupplier) {
-        if (CollectionUtils.isEmpty(response) || Objects.isNull(response.get(0))) {
+        if (CollectionUtils.isEmpty(response) || Objects.isNull(response.getFirst())) {
             throw exceptionSupplier.get();
         }
-        return response.get(0);
+        return response.getFirst();
     }
 
 }
