@@ -1,7 +1,6 @@
 package ru.seventech.service.requests.service.mdm;
 
 import com.google.common.collect.ImmutableMap;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.ResolvableType;
@@ -24,7 +23,6 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Service
-@Slf4j
 public class MdmApiService extends BaseService {
 
     private final MdmEntityToFetchFilterConverterServiceImpl fetchFilterConverter;

@@ -1,7 +1,6 @@
 package ru.seventech.service.requests.service;
 
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;

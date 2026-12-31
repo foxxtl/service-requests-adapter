@@ -11,7 +11,6 @@ import ru.seventech.service.requests.dto.CatalogItemDTO;
 import ru.seventech.service.requests.dto.media_service.UploadRequestDto;
 import ru.seventech.service.requests.service.media_service.MediaService;
 
-import java.util.Map;
 import java.util.UUID;
 
 @RestController

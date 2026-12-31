@@ -2,7 +2,6 @@ package ru.seventech.service.requests.service;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
@@ -10,11 +9,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import ru.seventech.service.requests.dto.OrgDto;
-import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestDto;
 import ru.seventech.service.requests.dto.UserProfileDto;
 import ru.seventech.service.requests.dto.api.PageResponse;
 import ru.seventech.service.requests.dto.service.ServiceCommonDto;
 import ru.seventech.service.requests.dto.service.fields.PortalEku;
+import ru.seventech.service.requests.dto.service_change_request.ServiceChangeRequestDto;
 import ru.seventech.service.requests.service.mdm.SearchService;
 
 import java.time.Duration;
@@ -29,7 +28,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-@Slf4j
 @Service
 public class FilterService {
 
@@ -90,7 +88,7 @@ public class FilterService {
                         .collect(Collectors.toMap(
                                 OrgDto::getUuid,
                                 Function.identity(),
-                                (existing, replacement) -> existing,
+                                (existing, _) -> existing,
                                 HashMap::new
                         ))
                         .values()
@@ -135,14 +133,14 @@ public class FilterService {
     private List<OrgDto> getAllOrgsFromServiceChangeReq() {
         HashMap<String, Object> filter = buildServiceChangeReqFilter();
         PageResponse<ServiceChangeRequestDto> searchRes = searchService.searchServiceChangeRequest(
-                filter, Pageable.ofSize(250),  2, 0
+                filter, Pageable.ofSize(250), 2, 0
         );
 
         List<ServiceChangeRequestDto> response = new ArrayList<>(searchRes.getContent());
 
         for (int i = 1; i < searchRes.getTotalPages(); i++) {
             searchRes = searchService.searchServiceChangeRequest(
-                    filter, PageRequest.of(i, 250),  2, 0
+                    filter, PageRequest.of(i, 250), 2, 0
             );
             response.addAll(searchRes.getContent());
         }
@@ -153,7 +151,7 @@ public class FilterService {
                         .collect(Collectors.toMap(
                                 OrgDto::getUuid,
                                 Function.identity(),
-                                (existing, replacement) -> existing,
+                                (existing, _) -> existing,
                                 HashMap::new
                         ))
                         .values()

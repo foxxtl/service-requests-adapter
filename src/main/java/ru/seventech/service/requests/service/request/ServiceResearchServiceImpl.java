@@ -2,7 +2,6 @@ package ru.seventech.service.requests.service.request;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -25,9 +24,6 @@ import ru.seventech.service.requests.service.BaseService;
 import ru.seventech.service.requests.service.mdm.SearchService;
 
 import java.time.Duration;
-import java.time.LocalTime;
-import java.time.OffsetDateTime;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -40,7 +36,6 @@ import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-@Slf4j
 @Service
 public class ServiceResearchServiceImpl extends BaseService implements ServiceResearchService {
 
@@ -205,6 +200,7 @@ public class ServiceResearchServiceImpl extends BaseService implements ServiceRe
 
     /**
      * Так как N запросов могут принадлежать одной услуге, из всех найденных запросов выбираем самый последний.
+     *
      * @return {@code Map}, где key - uuid последнего запроса по услуге, value - объект запроса
      */
     private <T extends ServiceChangeRequestDto> Map<UUID, T> findLastReq(List<T> serviceChangeRequestList) {

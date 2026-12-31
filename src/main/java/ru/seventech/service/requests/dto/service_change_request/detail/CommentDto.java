@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ru.seventech.service.requests.dto.CatalogItemDTO;
-import ru.seventech.service.requests.dto.annotation.FetchFieldName;
 import ru.seventech.service.requests.dto.annotation.Uuidable;
 import ru.seventech.service.requests.dto.api.CommentRequestDto;
 
